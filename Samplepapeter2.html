@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBSE Class X IT (402) Question Paper Generator 2026</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --bg: #f5f6fa;
+            --paper: #ffffff;
+            --text: #2d3436;
+            --border: #dfe6e9;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif; /* Academic font */
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Controls Area */
+        .controls {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Segoe UI', sans-serif;
+            position: sticky;
+            top: 10px;
+            z-index: 1000;
+        }
+
+        .set-tabs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .action-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .action-btn.print { background: #27ae60; }
+        .action-btn.toggle-key { background: #e67e22; }
+
+        /* Paper Layout */
+        .paper-container {
+            background: var(--paper);
+            width: 100%;
+            max-width: 900px; /* A4 width approx */
+            min-height: 1100px;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background: white; padding: 0; }
+            .controls { display: none; }
+            .paper-container { box-shadow: none; padding: 20px; width: 100%; max-width: 100%; }
+            .answer-key-section { page-break-before: always; }
+        }
+
+        /* Typography */
+        h1, h2, h3, h4 { text-align: center; margin: 5px 0; }
+        h1 { font-size: 1.4rem; text-transform: uppercase; }
+        h2 { font-size: 1.1rem; font-weight: normal; }
+        .exam-meta {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid black;
+            padding: 10px 0;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .section-header {
+            text-align: center;
+            font-weight: bold;
+            text-decoration: underline;
+            margin: 20px 0 10px 0;
+            background: #eee;
+            padding: 5px;
+            border: 1px solid #000;
+        }
+
+        .question-block {
+            margin-bottom: 15px;
+            page-break-inside: avoid;
+        }
+
+        .q-main { font-weight: bold; display: flex; justify-content: space-between; background: #f9f9f9; padding: 5px;}
+        .q-sub { margin-left: 20px; margin-top: 10px; display: flex; justify-content: space-between;}
+        .marks { float: right; font-weight: bold; }
+
+        .options-list {
+            list-style-type: lower-alpha;
+            margin-left: 40px;
+            margin-top: 5px;
+        }
+        
+        /* Table Styles for Competency Questions */
+        .comp-table {
+            width: 90%;
+            margin: 10px auto;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .comp-table th, .comp-table td {
+            border: 1px solid black;
+            padding: 6px;
+            text-align: center;
+        }
+        .comp-table th { background: #eee; }
+        
+        .comp-question-text {
+            margin-bottom: 10px;
+        }
+
+        .answer-key-section {
+            display: none;
+            margin-top: 50px;
+            border-top: 3px dashed black;
+            padding-top: 20px;
+        }
+        
+        .answer-key-section.visible {
+            display: block;
+        }
+
+        .ans-row {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            padding: 5px 0;
+        }
+        .ans-q { width: 50px; font-weight: bold; }
+        .ans-text { flex: 1; color: #d35400; font-family: 'Segoe UI', sans-serif;}
+
+    </style>
+</head>
+<body>
+
+<div class="controls">
+    <div class="set-tabs">
+        <button class="tab-btn active" onclick="loadSet(0)">Set 1</button>
+        <button class="tab-btn" onclick="loadSet(1)">Set 2</button>
+        <button class="tab-btn" onclick="loadSet(2)">Set 3</button>
+        <button class="tab-btn" onclick="loadSet(3)">Set 4</button>
+        <button class="tab-btn" onclick="loadSet(4)">Set 5</button>
+    </div>
+    <div>
+        <button class="action-btn toggle-key" onclick="toggleAnswerKey()">Show/Hide Answers</button>
+        <button class="action-btn print" onclick="window.print()">Print Paper</button>
+    </div>
+</div>
+
+<div class="paper-container" id="paper-content">
+    <!-- Content injected via JS -->
+</div>
+
+<script>
+// ==========================================
+// DATA: 5 SETS OF QUESTIONS (Strict 2026 Pattern)
+// ==========================================
+
+const sets = [
+    {
+        id: 1,
+        title: "Sample Question Paper - Set 1",
+        questions: {
+            q1_emp_obj: [
+                { q: "Which of these is a form of verbal communication?", options: ["Eye contact", "Phone Call", "Posture", "Touch"], ans: "Phone Call" },
+                { q: "Which stress management technique involves deep breathing?", options: ["Physical Exercise", "Yoga", "Nature Walk", "All of these"], ans: "All of these" },
+                { q: "The short cut key to Clean the desktop is:", options: ["Windows + D", "Windows + L", "Alt + F4", "Ctrl + C"], ans: "Windows + D" },
+                { q: "Entrepreneurs take risks to make:", options: ["Loss", "Profit", "Friends", "Enemies"], ans: "Profit" },
+                { q: "Which of these is a non-renewable energy source?", options: ["Sun", "Wind", "Coal", "Water"], ans: "Coal" },
+                { q: "Self-awareness includes knowing your:", options: ["Strengths & Weaknesses", "Friends' secrets", "Neighbor's habits", "None"], ans: "Strengths & Weaknesses" }
+            ],
+            q2_doc_obj: [
+                { q: "Which style affects the font, size, and color of selected text?", options: ["Paragraph Style", "Character Style", "Frame Style", "Page Style"], ans: "Character Style" },
+                { q: "Which option is used to link a cell from a spreadsheet to a Writer document?", options: ["OLE Object", "Hyperlink", "Mail Merge", "Consolidate"], ans: "OLE Object" },
+                { q: "What is the default extension of Writer Template?", options: [".odt", ".ott", ".docx", ".txt"], ans: ".ott" },
+                { q: "Which menu contains the 'Table of Contents' option?", options: ["File", "Edit", "Insert", "Format"], ans: "Insert" },
+                { q: "Fill Format mode can be cancelled by pressing:", options: ["Enter", "Esc", "Space", "Ctrl"], ans: "Esc" },
+                { q: "Which anchor keeps the image fixed at a position on the page?", options: ["To Paragraph", "To Page", "To Character", "As Character"], ans: "To Page" }
+            ],
+            q3_sheet_obj: [
+                { q: "Subtotals tool is found under which menu?", options: ["Tools", "Data", "Insert", "View"], ans: "Data" },
+                { q: "Which tool works backwards to find an input for a desired result?", options: ["Solver", "Goal Seek", "Scenario", "Macro"], ans: "Goal Seek" },
+                { q: "Hyperlinks can link to:", options: ["Webpages", "Email", "Same Document", "All of these"], ans: "All of these" },
+                { q: "Which feature prevents user from typing wrong data?", options: ["Validity", "Consolidate", "Solver", "Merge"], ans: "Validity" },
+                { q: "Shared spreadsheet allows:", options: ["Single user", "Multi-user editing", "Read only", "None"], ans: "Multi-user editing" },
+                { q: "Macros are recorded in which language by default?", options: ["Python", "Java", "Basic", "C++"], ans: "Basic" }
+            ],
+            q4_dbms_obj: [
+                { q: "A row in a database table is also called a:", options: ["Attribute", "Tuple/Record", "Field", "Column"], ans: "Tuple/Record" },
+                { q: "Which key uniquely identifies a record in a table?", options: ["Foreign Key", "Primary Key", "Alternate Key", "Candidate Key"], ans: "Primary Key" },
+                { q: "SQL stands for:", options: ["Structured Question Language", "Structured Query Language", "Simple Query Language", "None"], ans: "Structured Query Language" },
+                { q: "Default length of Varchar in Base is:", options: ["10", "50", "100", "255"], ans: "50" },
+                { q: "Which command is used to fetch data?", options: ["INSERT", "UPDATE", "SELECT", "DELETE"], ans: "SELECT" },
+                { q: "One-to-Many relationship means:", options: ["One row matches many rows", "One row matches one row", "Many matches Many", "None"], ans: "One row matches many rows" }
+            ],
+            q5_health_obj: [
+                { q: "Which fire extinguisher is used for electrical fires?", options: ["Water", "Foam", "CO2", "Sand"], ans: "CO2" },
+                { q: "RSI stands for:", options: ["Repetitive Strain Injury", "Real Safety Indicator", "Regular Safety Inspection", "None"], ans: "Repetitive Strain Injury" },
+                { q: "Evacuation routes must be:", options: ["Blocked", "Clear", "Locked", "Narrow"], ans: "Clear" },
+                { q: "Which is a physical hazard?", options: ["Virus", "Stress", "Slippery Floor", "Bullying"], ans: "Slippery Floor" },
+                { q: "First aid for burn involves:", options: ["Hot water", "Cool running water", "Oil", "Ice"], ans: "Cool running water" },
+                { q: "In PASS, 'A' stands for:", options: ["Ask", "Aim", "Allow", "Apply"], ans: "Aim" }
+            ],
+            q6_q10_emp_short: [
+                { q: "(Communication) What is the difference between verbal and non-verbal communication?", ans: "Verbal uses words (oral/written); Non-verbal uses body language/gestures." },
+                { q: "(Self-Management) List two benefits of working independently.", ans: "1. Boosts confidence. 2. Owning responsibility." },
+                { q: "(ICT) What is the function of the Taskbar in Windows?", ans: "Shows active programs and allows switching between them." },
+                { q: "(Entrepreneurial) Mention two qualities of an Entrepreneur.", ans: "Hardworking, Risk-taker." },
+                { q: "(Green Skills) What is Sustainable Development?", ans: "Development meeting present needs without compromising future generations." }
+            ],
+            q11_q16_subj_short: [
+                { q: "(Digi Doc) What is the utility of Mail Merge?", ans: "To send the same letter to multiple recipients with personalized details." },
+                { q: "(Spreadsheet) Explain the use of 'Consolidate' function.", ans: "Combines data from multiple ranges/sheets into a single summary range." },
+                { q: "(Spreadsheet) What is a Hyperlink in Calc?", ans: "A link that takes you to another location (web, doc, or sheet) when clicked." },
+                { q: "(DBMS) Define Referential Integrity.", ans: "Constraint ensuring data consistency between two related tables." },
+                { q: "(Health) List two causes of fire at workplace.", ans: "1. Overloaded sockets. 2. Improper storage of flammable materials." },
+                { q: "(Health) What is an Evacuation Drill?", ans: "Practice session to train employees on how to exit safely during emergencies." }
+            ],
+            q17_q21_competency: [
+                { 
+                    q: "<strong>(Digital Documentation)</strong><br>Priya is creating a magazine. She wants to:<br>1. Create a Table of Contents automatically.<br>2. Wrap text around a circular image so it follows the curve.<br>3. Send a copy to 100 subscribers with their specific names.<br>4. Ensure the main title looks the same on every page header.<br><br>Identify the feature of Writer required for each task.", 
+                    ans: "1. Insert > Table of Contents (using Headings). 2. Wrap > Contour/Optimal. 3. Mail Merge. 4. Page Style (Header)." 
+                },
+                { 
+                    q: "<strong>(Spreadsheet)</strong><br>A Teacher manages a result sheet:<br><table class='comp-table'><tr><th>Student</th><th>Term 1</th><th>Term 2</th><th>Total</th></tr><tr><td>Amit</td><td>40</td><td>?</td><td>85</td></tr></table><br>a) The teacher wants to know how much Amit needs in 'Term 2' to get a Total of 85. Which tool works best?<br>b) The teacher wants to record a macro to highlight 'Fail' students (marks < 33) in Red. What are the steps to Start Recording?<br>c) Can the teacher link this sheet to an external website for latest grade boundaries?<br>d) How can she share this file with other teachers for editing?", 
+                    ans: "a) Goal Seek. b) Tools > Macros > Record Macro. c) Yes (Link to External Data). d) Tools > Share Spreadsheet." 
+                },
+                { 
+                    q: "<strong>(DBMS - Table Based)</strong><br>Consider Table: <strong>SALES</strong><br><table class='comp-table'><tr><th>SaleID</th><th>Item</th><th>Qty</th><th>Date</th></tr><tr><td>S01</td><td>Pen</td><td>100</td><td>2023-01-01</td></tr><tr><td>S02</td><td>Pencil</td><td>50</td><td>2023-01-02</td></tr><tr><td>S03</td><td>Pen</td><td>20</td><td>2023-01-03</td></tr></table><br>Write SQL Commands for:<br>a) Display all sales of 'Pen'.<br>b) Display sales where Quantity is more than 60.<br>c) Display all records sorted by Date.<br>d) Count the total number of sales records.", 
+                    ans: "a) SELECT * FROM Sales WHERE Item='Pen';<br>b) SELECT * FROM Sales WHERE Qty > 60;<br>c) SELECT * FROM Sales ORDER BY Date;<br>d) SELECT COUNT(*) FROM Sales;" 
+                },
+                { 
+                    q: "<strong>(DBMS - Table Design)</strong><br>You need to create a database for a <strong>Hospital</strong>.<br>a) Suggest two tables (e.g., PATIENT and DOCTOR).<br>b) In table <strong>PATIENT</strong> (PatientID, Name, Disease, DocID), which column is the Primary Key?<br>c) Which column is the Foreign Key?<br>d) Write the SQL query to create the PATIENT table with PatientID as Integer and Name as Varchar(50).", 
+                    ans: "a) Patient, Doctor. b) PatientID. c) DocID. d) CREATE TABLE Patient (PatientID INTEGER PRIMARY KEY, Name VARCHAR(50), Disease VARCHAR(50), DocID INTEGER);" 
+                },
+                { 
+                    q: "<strong>(Health & Safety)</strong><br>Scenario: An employee spills hot coffee on his hand and screams in pain. Another employee, running to help, trips over a loose cable on the floor.<br>a) Identify the two hazards in this scenario.<br>b) What is the immediate First Aid for the burn?<br>c) How could the tripping accident have been prevented?<br>d) Why is it important to report the loose cable incident?", 
+                    ans: "a) Burn/Scald & Trip Hazard. b) Cool running water (20 mins). c) Cable management (taping/covering). d) To prevent future accidents (Audit)." 
+                }
+            ]
+        }
+    },
+    {
+        id: 2,
+        title: "Sample Question Paper - Set 2",
+        questions: {
+            q1_emp_obj: [
+                { q: "Using abbreviations in communication can lead to which barrier?", options: ["Physical", "Linguistic", "Cultural", "None"], ans: "Linguistic" },
+                { q: "Which of these is a symptom of stress?", options: ["Energy", "Focus", "Headache", "Happiness"], ans: "Headache" },
+                { q: "To select all files in a folder, press:", options: ["Ctrl+A", "Ctrl+S", "Ctrl+X", "Ctrl+D"], ans: "Ctrl+A" },
+                { q: "A person who works for a salary is a:", options: ["Entrepreneur", "Wage Employee", "Business Owner", "Investor"], ans: "Wage Employee" },
+                { q: "Which is a goal of Sustainable Development?", options: ["No Poverty", "Quality Education", "Clean Water", "All of these"], ans: "All of these" },
+                { q: "SMART 'M' stands for:", options: ["Measurable", "Meaningful", "Money", "More"], ans: "Measurable" }
+            ],
+            q2_doc_obj: [
+                { q: "Images can be grouped by selecting them and pressing:", options: ["Ctrl+G", "Ctrl+Shift+G", "Ctrl+U", "Alt+G"], ans: "Ctrl+G" },
+                { q: "Which toolbar allows you to draw shapes?", options: ["Drawing", "Standard", "Formatting", "Table"], ans: "Drawing" },
+                { q: "Which feature allows you to combine multiple documents?", options: ["Master Document", "Template", "Style", "Index"], ans: "Master Document" },
+                { q: "Shortcut to update a Table of Contents is:", options: ["Right Click > Update", "F9", "F5", "Ctrl+U"], ans: "Right Click > Update" },
+                { q: "Which view shows how the document will look when printed?", options: ["Web Layout", "Print Layout", "Draft", "Outline"], ans: "Print Layout" },
+                { q: "To create a new style from selection, drag the text to:", options: ["Style Window", "Navigator", "Taskbar", "None"], ans: "Style Window" }
+            ],
+            q3_sheet_obj: [
+                { q: "Which option allows specifying 'User' and 'Password' for a spreadsheet range?", options: ["Protect Sheet", "Record Changes", "Define Range", "Permission"], ans: "Protect Sheet" },
+                { q: "Scenarios are found under:", options: ["Tools", "Data", "Insert", "Format"], ans: "Tools" },
+                { q: "Which sign indicates a comment in a cell?", options: ["Red dot", "Green arrow", "Blue box", "Yellow star"], ans: "Red dot" },
+                { q: "To link to a specific sheet in a hyperlink, use:", options: ["Target in Document", "Web Address", "Email", "None"], ans: "Target in Document" },
+                { q: "Solver is used for:", options: ["Linear programming", "Simple addition", "Text formatting", "Printing"], ans: "Linear programming" },
+                { q: "Consolidate function 'Average' will:", options: ["Sum values", "Average values", "Count values", "Max values"], ans: "Average values" }
+            ],
+            q4_dbms_obj: [
+                { q: "A composite key uses how many fields?", options: ["One", "Two or more", "Zero", "None"], ans: "Two or more" },
+                { q: "DML stands for:", options: ["Data Manipulation Language", "Data Model Language", "Data Main Logic", "None"], ans: "Data Manipulation Language" },
+                { q: "Which command deletes a table structure?", options: ["DELETE", "DROP", "REMOVE", "ERASE"], ans: "DROP" },
+                { q: "Field property 'Entry Required' means:", options: ["Cannot be empty", "Must be number", "Must be unique", "None"], ans: "Cannot be empty" },
+                { q: "A query can be created using:", options: ["Wizard", "Design View", "SQL View", "All of these"], ans: "All of these" },
+                { q: "Which data type stores Yes/No?", options: ["Boolean", "Varchar", "Integer", "Date"], ans: "Boolean" }
+            ],
+            q5_health_obj: [
+                { q: "Which is a chemical hazard?", options: ["Cleaning fluids", "Noise", "Stress", "Wires"], ans: "Cleaning fluids" },
+                { q: "To lift heavy loads, bend your:", options: ["Back", "Knees", "Neck", "Wrists"], ans: "Knees" },
+                { q: "Emergency numbers should be displayed near:", options: ["Telephones", "Bathrooms", "Basement", "Outside"], ans: "Telephones" },
+                { q: "Fire drills help to:", options: ["Panic", "Practice escape", "Waste time", "Sleep"], ans: "Practice escape" },
+                { q: "Ergonomics helps prevent:", options: ["Fire", "Theft", "Body pain/Injury", "Virus"], ans: "Body pain/Injury" },
+                { q: "Accident reports must include:", options: ["Date & Time", "Name of injured", "Witness", "All of these"], ans: "All of these" }
+            ],
+            q6_q10_emp_short: [
+                { q: "(Communication) Define 'Feedback'.", ans: "Response from receiver ensuring message is understood." },
+                { q: "(Self-Management) What is Stress Management?", ans: "Techniques to cope with difficult situations." },
+                { q: "(ICT) Difference between File and Folder.", ans: "File stores data; Folder stores files." },
+                { q: "(Entrepreneurial) Role of Entrepreneur in society.", ans: "Job creation, Economic growth." },
+                { q: "(Green Skills) Importance of Green Tourism.", ans: "Conserves environment and respects local culture." }
+            ],
+            q11_q16_subj_short: [
+                { q: "(Digi Doc) What is a Template?", ans: "Pre-designed document model with styles." },
+                { q: "(Spreadsheet) Define 'Scenario'.", ans: "Set of saved input values to view different outcomes." },
+                { q: "(Spreadsheet) Steps to rename a sheet.", ans: "Double click tab OR Right click > Rename." },
+                { q: "(DBMS) What is a Primary Key?", ans: "Unique identifier for a record, cannot be Null." },
+                { q: "(Health) Two rules for Electrical Safety.", ans: "1. No overloaded sockets. 2. No wet hands." },
+                { q: "(Health) What is a Hazard?", ans: "Anything with potential to cause harm." }
+            ],
+            q17_q21_competency: [
+                { 
+                    q: "<strong>(Digital Documentation)</strong><br>A company creates a Monthly Newsletter.<br>a) They want to use the same Layout (Logo, Fonts, Margins) every month. What should they create first?<br>b) They want to insert a photo of the 'Employee of the Month' and want text to flow through the background of the image. Wrap setting?<br>c) They want to review changes made by 3 different editors. Feature?<br>d) How to accept all changes at once?", 
+                    ans: "a) Template. b) Wrap Through. c) Track Changes. d) Accept All." 
+                },
+                { 
+                    q: "<strong>(Spreadsheet)</strong><br>Data: <table class='comp-table'><tr><th>Item</th><th>Jan</th><th>Feb</th><th>Mar</th></tr><tr><td>A</td><td>10</td><td>12</td><td>15</td></tr></table><br>a) The user wants to calculate the total for Q1. Formula?<br>b) The user wants to see how the total changes if 'Mar' sales are 20, 25, or 30. Which tool helps define these sets?<br>c) To prevent others from changing the 'Jan' column, what should be done?<br>d) What is the extension of a Calc Spreadsheet?", 
+                    ans: "a) =SUM(B2:D2). b) Scenarios. c) Protect Sheet (lock cells). d) .ods" 
+                },
+                { 
+                    q: "<strong>(DBMS - Table Based)</strong><br>Table: <strong>STUDENT</strong><br><table class='comp-table'><tr><th>RollNo</th><th>Name</th><th>Marks</th><th>City</th></tr><tr><td>1</td><td>Ali</td><td>85</td><td>Delhi</td></tr><tr><td>2</td><td>Raj</td><td>92</td><td>Mumbai</td></tr><tr><td>3</td><td>Simi</td><td>78</td><td>Delhi</td></tr></table><br>Write SQL:<br>a) Show students from 'Delhi'.<br>b) Show students with Marks > 80.<br>c) Change City of 'Raj' to 'Pune'.<br>d) Delete student 'Simi'.", 
+                    ans: "a) SELECT * FROM Student WHERE City='Delhi';<br>b) SELECT * FROM Student WHERE Marks > 80;<br>c) UPDATE Student SET City='Pune' WHERE Name='Raj';<br>d) DELETE FROM Student WHERE Name='Simi';" 
+                },
+                { 
+                    q: "<strong>(DBMS - Design)</strong><br>Scenario: Online Store.<br>a) Which data type is best for 'Price'?<br>b) Which data type is best for 'Description' (long text)?<br>c) If a Customer can place many Orders, what is the relationship?<br>d) Write SQL to create table CUSTOMER (ID, Name).", 
+                    ans: "a) Decimal/Number. b) Memo/Long Varchar. c) One-to-Many. d) CREATE TABLE Customer (ID Integer Primary Key, Name Varchar(50));" 
+                },
+                { 
+                    q: "<strong>(Health & Safety)</strong><br>Workplace Audit:<br>1. Fire exit is locked.<br>2. Chemicals stored in unlabelled bottles.<br>3. Employees working 12 hours without breaks.<br>4. No First Aid kit available.<br><br>Explain the risk for EACH point and suggest the corrective action.", 
+                    ans: "1. Risk: Trapped in fire. Action: Unlock. 2. Risk: Misuse/Poisoning. Action: Label. 3. Risk: Stress/Fatigue. Action: Breaks. 4. Risk: Injury worsening. Action: Install Kit." 
+                }
+            ]
+        }
+    },
+    {
+        id: 3,
+        title: "Sample Question Paper - Set 3",
+        questions: {
+            q1_emp_obj: [
+                { q: "Written communication includes:", options: ["Talking", "Email", "Gestures", "Tone of voice"], ans: "Email" },
+                { q: "A realistic goal is one that is:", options: ["Impossible", "Achievable", "Vague", "None"], ans: "Achievable" },
+                { q: "Which OS is open source?", options: ["Windows", "MacOS", "Linux", "iOS"], ans: "Linux" },
+                { q: "Entrepreneurs contribute to:", options: ["Unemployment", "Economic Development", "Pollution", "None"], ans: "Economic Development" },
+                { q: "Reuse means:", options: ["Throwing away", "Using again", "Buying new", "Burning"], ans: "Using again" },
+                { q: "Which key is for 'Paste'?", options: ["Ctrl+P", "Ctrl+V", "Ctrl+C", "Ctrl+X"], ans: "Ctrl+V" }
+            ],
+            q2_doc_obj: [
+                { q: "A collection of styles is a:", options: ["Template", "Group", "Set", "List"], ans: "Template" },
+                { q: "The grey lines that show margins are called:", options: ["Text Boundaries", "Rulers", "Grid", "Border"], ans: "Text Boundaries" },
+                { q: "To insert a picture from a file:", options: ["Insert > Image", "Format > Image", "View > Image", "Tools > Image"], ans: "Insert > Image" },
+                { q: "Which wrapping setting allows text to go over the image?", options: ["Through", "Page Wrap", "Optimal", "None"], ans: "Through" },
+                { q: "Mail Merge data source can be a:", options: ["Spreadsheet", "Text File", "Database", "All of these"], ans: "All of these" },
+                { q: "To group objects, right click and select:", options: ["Group", "Combine", "Merge", "Join"], ans: "Group" }
+            ],
+            q3_sheet_obj: [
+                { q: "To share a spreadsheet, go to:", options: ["Tools > Share", "File > Share", "Data > Share", "Edit > Share"], ans: "Tools > Share" },
+                { q: "Which feature combines data from different sheets?", options: ["Consolidate", "Merge", "Link", "Hyperlink"], ans: "Consolidate" },
+                { q: "Solver is an advanced form of:", options: ["Goal Seek", "Scenario", "Subtotal", "Filter"], ans: "Goal Seek" },
+                { q: "To record a macro:", options: ["Tools > Macros > Record", "Insert > Macro", "Data > Macro", "None"], ans: "Tools > Macros > Record" },
+                { q: "Hyperlinks can be:", options: ["Absolute & Relative", "Only Absolute", "Only Relative", "None"], ans: "Absolute & Relative" },
+                { q: "Comments can be edited by:", options: ["Right Click > Edit Comment", "Double Click", "F2", "Enter"], ans: "Right Click > Edit Comment" }
+            ],
+            q4_dbms_obj: [
+                { q: "Which view allows creating tables?", options: ["Design View", "Datasheet View", "SQL View", "All"], ans: "Design View" },
+                { q: "A report is used for:", options: ["Data Entry", "Data Presentation", "Data Storage", "Data Deletion"], ans: "Data Presentation" },
+                { q: "Which statement adds a new record?", options: ["INSERT", "ADD", "NEW", "CREATE"], ans: "INSERT" },
+                { q: "The default value for a field is:", options: ["Value appearing automatically", "Max value", "Min value", "None"], ans: "Value appearing automatically" },
+                { q: "A foreign key links to a:", options: ["Primary Key", "Index", "Query", "Report"], ans: "Primary Key" },
+                { q: "Referential Integrity ensures:", options: ["Accuracy", "Speed", "Size", "Color"], ans: "Accuracy" }
+            ],
+            q5_health_obj: [
+                { q: "Which is a natural disaster?", options: ["Fire", "Flood", "Short Circuit", "Spill"], ans: "Flood" },
+                { q: "AED is used for:", options: ["Cardiac Arrest", "Bleeding", "Fracture", "Burn"], ans: "Cardiac Arrest" },
+                { q: "Workplace safety is responsibility of:", options: ["Employer", "Employee", "Both", "None"], ans: "Both" },
+                { q: "To prevent falls, keep floors:", options: ["Dry", "Wet", "Oily", "Cluttered"], ans: "Dry" },
+                { q: "Evacuation map shows:", options: ["Exits", "Canteen", "Toilet", "Parking"], ans: "Exits" },
+                { q: "If fire exit is blocked:", options: ["Use window", "Use alternate exit", "Wait", "Hide"], ans: "Use alternate exit" }
+            ],
+            q6_q10_emp_short: [
+                { q: "(Communication) What is 7Cs?", ans: "Principles of communication (Clear, Concise, etc)." },
+                { q: "(Self-Management) Define Self-Motivation.", ans: "Internal drive to achieve goals." },
+                { q: "(ICT) Two parts of CPU.", ans: "ALU and CU." },
+                { q: "(Entrepreneurial) Business vs Job.", ans: "Business: Risk/Profit. Job: Salary/Security." },
+                { q: "(Green Skills) 3Rs.", ans: "Reduce, Reuse, Recycle." }
+            ],
+            q11_q16_subj_short: [
+                { q: "(Digi Doc) What is Table of Contents?", ans: "List of headings and page numbers." },
+                { q: "(Spreadsheet) Use of Goal Seek.", ans: "Finding input for specific output." },
+                { q: "(Spreadsheet) Define Macro.", ans: "Recorded sequence of commands." },
+                { q: "(DBMS) What is a Query?", ans: "Request for data from database." },
+                { q: "(Health) What is First Aid?", ans: "Initial help given to injured." },
+                { q: "(Health) Two natural hazards.", ans: "Earthquake, Flood." }
+            ],
+            q17_q21_competency: [
+                { 
+                    q: "<strong>(Digital Documentation)</strong><br>A student is writing a thesis.<br>a) He wants 'Chapter 1' to start on a new page. Shortcut?<br>b) He wants to apply the same formatting to 50 headings. Feature?<br>c) He wants to compare his draft with the teacher's corrected version. Feature?<br>d) He wants to add a list of sources at the end. Feature?", 
+                    ans: "a) Ctrl+Enter. b) Styles. c) Compare Document. d) Bibliography." 
+                },
+                { 
+                    q: "<strong>(Spreadsheet)</strong><br>Sales Table: <table class='comp-table'><tr><th>Region</th><th>Sales</th></tr><tr><td>North</td><td>500</td></tr><tr><td>South</td><td>?</td></tr><tr><td>Total</td><td>1200</td></tr></table><br>a) How to find 'South' sales to get Total 1200?<br>b) How to combine data from 'Sheet1' and 'Sheet2'?<br>c) How to hyperlink 'Total' cell to a chart on 'Sheet3'?<br>d) Extension of Template?", 
+                    ans: "a) Goal Seek. b) Consolidate. c) Ctrl+K (Target in Doc). d) .ots" 
+                },
+                { 
+                    q: "<strong>(DBMS - Table Based)</strong><br>Table: <strong>LIBRARY</strong><br><table class='comp-table'><tr><th>BookID</th><th>Title</th><th>Available</th></tr><tr><td>B1</td><td>Math</td><td>Yes</td></tr><tr><td>B2</td><td>Science</td><td>No</td></tr></table><br>SQL Queries:<br>a) List Available books.<br>b) Count total books.<br>c) Add book 'History'.<br>d) Delete 'Science' book.", 
+                    ans: "a) SELECT Title FROM Library WHERE Available='Yes';<br>b) SELECT COUNT(*) FROM Library;<br>c) INSERT INTO Library VALUES ('B3', 'History', 'Yes');<br>d) DELETE FROM Library WHERE Title='Science';" 
+                },
+                { 
+                    q: "<strong>(DBMS - Keys)</strong><br>Table: ORDERS (OrderID, CustID, Date, Amount)<br>a) Suggest Primary Key.<br>b) If CustID links to CUSTOMER table, what is it called?<br>c) Can OrderID be left blank? Why?<br>d) Can CustID be blank? Why?", 
+                    ans: "a) OrderID. b) Foreign Key. c) No, PK cannot be Null. d) No, must refer to existing customer (Ref Integrity)." 
+                },
+                { 
+                    q: "<strong>(Health & Safety)</strong><br>Scenario: A fire breaks out in a server room.<br>a) Which alarm should be raised?<br>b) Which extinguisher (Water or CO2)?<br>c) If smoke is thick, how should you move?<br>d) Why conduct a head count after evacuating?", 
+                    ans: "a) Fire Alarm. b) CO2. c) Crawl low. d) Ensure everyone is safe." 
+                }
+            ]
+        }
+    },
+    {
+        id: 4,
+        title: "Sample Question Paper - Set 4",
+        questions: {
+            q1_emp_obj: [
+                { q: "Visual communication includes:", options: ["Maps", "Radio", "Speech", "None"], ans: "Maps" },
+                { q: "Prioritizing tasks is part of:", options: ["Time Management", "Stress", "Sleep", "None"], ans: "Time Management" },
+                { q: "Antivirus is a:", options: ["Hardware", "Utility Software", "OS", "Game"], ans: "Utility Software" },
+                { q: "Starting a business requires:", options: ["Idea & Capital", "Only money", "Only luck", "None"], ans: "Idea & Capital" },
+                { q: "Solar energy is:", options: ["Renewable", "Non-renewable", "Polluting", "None"], ans: "Renewable" },
+                { q: "SMART 'T' stands for:", options: ["Time-bound", "Test", "True", "Total"], ans: "Time-bound" }
+            ],
+            q2_doc_obj: [
+                { q: "To create a new style, press:", options: ["Shift+F11", "F11", "Ctrl+F11", "Alt+F11"], ans: "Shift+F11" },
+                { q: "Anchoring to page means object moves with:", options: ["Page", "Paragraph", "Character", "None"], ans: "Page" },
+                { q: "Mail Merge wizard is in menu:", options: ["Tools", "Insert", "File", "Format"], ans: "Tools" },
+                { q: "Table of Contents uses:", options: ["Headings", "Images", "Tables", "None"], ans: "Headings" },
+                { q: "Template extension:", options: [".ott", ".odt", ".doc", ".txt"], ans: ".ott" },
+                { q: "Wrap 'Optimal' tries to:", options: ["Fit text closely", "Put text behind", "Put text above", "None"], ans: "Fit text closely" }
+            ],
+            q3_sheet_obj: [
+                { q: "Link to External Data allows:", options: ["Live updates", "Static copy", "Deletion", "None"], ans: "Live updates" },
+                { q: "Consolidate is in menu:", options: ["Data", "Tools", "Insert", "Edit"], ans: "Data" },
+                { q: "Solver minimizes/maximizes:", options: ["Target Cell", "Variable Cell", "Comment", "None"], ans: "Target Cell" },
+                { q: "Track Changes shows:", options: ["Edits", "Formulas", "Charts", "None"], ans: "Edits" },
+                { q: "Macro is useful for:", options: ["Repetitive tasks", "One time task", "Printing", "None"], ans: "Repetitive tasks" },
+                { q: "Sheet protection requires:", options: ["Password", "Username", "Email", "None"], ans: "Password" }
+            ],
+            q4_dbms_obj: [
+                { q: "Long text data type:", options: ["Memo", "Integer", "Date", "Boolean"], ans: "Memo" },
+                { q: "SQL SELECT is:", options: ["DML", "DDL", "TCL", "None"], ans: "DML" },
+                { q: "Default query name:", options: ["Query1", "New", "Select", "None"], ans: "Query1" },
+                { q: "A report is based on:", options: ["Table/Query", "Form", "Macro", "None"], ans: "Table/Query" },
+                { q: "Relationship 1-N means:", options: ["One to Many", "Many to Many", "One to One", "None"], ans: "One to Many" },
+                { q: "Primary Key cannot be:", options: ["Null", "Number", "Text", "None"], ans: "Null" }
+            ],
+            q5_health_obj: [
+                { q: "Class A fire involves:", options: ["Wood/Paper", "Oil", "Gas", "Electric"], ans: "Wood/Paper" },
+                { q: "Trip hazard:", options: ["Cable", "Water", "Oil", "All"], ans: "Cable" },
+                { q: "Emergency exit sign color:", options: ["Green", "Red", "Yellow", "Blue"], ans: "Green" },
+                { q: "CPR is for:", options: ["Heart", "Leg", "Hand", "Eye"], ans: "Heart" },
+                { q: "Workplace stress is:", options: ["Health hazard", "Safety hazard", "Good", "None"], ans: "Health hazard" },
+                { q: "Evacuation plan includes:", options: ["Assembly Point", "Lunch menu", "Parking", "None"], ans: "Assembly Point" }
+            ],
+            q6_q10_emp_short: [
+                { q: "(Communication) 'Assertive' style.", ans: "Respecting self and others." },
+                { q: "(Self-Management) 'Prioritization'.", ans: "Doing important tasks first." },
+                { q: "(ICT) 'GUI'.", ans: "Graphical User Interface." },
+                { q: "(Entrepreneurial) 'Risk Taking'.", ans: "Willingness to face loss." },
+                { q: "(Green Skills) 'Ecosystem'.", ans: "Biological community." }
+            ],
+            q11_q16_subj_short: [
+                { q: "(Digi Doc) Mail Merge components.", ans: "Main Doc, Data Source." },
+                { q: "(Spreadsheet) Record Macro steps.", ans: "Tools>Macro>Record." },
+                { q: "(Spreadsheet) Define Cell Reference.", ans: "Address of a cell (A1)." },
+                { q: "(DBMS) Define Table.", ans: "Collection of data in rows/cols." },
+                { q: "(Health) Chemical Hazard.", ans: "Harm from toxic substances." },
+                { q: "(Health) Buddy System.", ans: "Working in pairs for safety." }
+            ],
+            q17_q21_competency: [
+                { 
+                    q: "<strong>(Digital Documentation)</strong><br>A User wants to print labels for 50 boxes.<br>a) Feature to use?<br>b) Can he use an Excel sheet as the address list?<br>c) How to check how labels look before printing?<br>d) Can he edit one single label after merging?", 
+                    ans: "a) Mail Merge. b) Yes. c) Preview Results. d) Yes (Edit Individual Documents)." 
+                },
+                { 
+                    q: "<strong>(Spreadsheet)</strong><br>Scenario: Budget Sheet.<br>a) Formula to Sum B2:B10.<br>b) Tool to find max expense possible within income limit.<br>c) Feature to combine 'Jan', 'Feb' sheets.<br>d) How to link 'Total' to a Word Doc?", 
+                    ans: "a) =SUM(B2:B10). b) Solver. c) Consolidate. d) Paste Special > Link." 
+                },
+                { 
+                    q: "<strong>(DBMS - Table Based)</strong><br>Table: <strong>ITEMS</strong><br><table class='comp-table'><tr><th>ID</th><th>Name</th><th>Cost</th></tr><tr><td>1</td><td>Apple</td><td>100</td></tr><tr><td>2</td><td>Mango</td><td>50</td></tr></table><br>SQL:<br>a) Show items costing > 80.<br>b) Show item 'Mango'.<br>c) Update 'Apple' cost to 120.<br>d) Insert 'Banana' (3, 40).", 
+                    ans: "a) SELECT * FROM Items WHERE Cost > 80;<br>b) SELECT * FROM Items WHERE Name='Mango';<br>c) UPDATE Items SET Cost=120 WHERE Name='Apple';<br>d) INSERT INTO Items VALUES(3, 'Banana', 40);" 
+                },
+                { 
+                    q: "<strong>(DBMS - Design)</strong><br>School Database: STUDENTS and MARKS.<br>a) Common field to link them?<br>b) If StudentID is PK in STUDENTS, what is it in MARKS?<br>c) Can two students have same ID? Why?<br>d) Advantage of separating Marks?", 
+                    ans: "a) AdmNo/ID. b) Foreign Key. c) No, PK unique. d) Normalization/Efficiency." 
+                },
+                { 
+                    q: "<strong>(Health & Safety)</strong><br>Identify Hazard & Remedy:<br>a) Noisy machine.<br>b) Slippery spilled oil.<br>c) Frayed wire.<br>d) Heavy lifting.", 
+                    ans: "a) Noise (Earplugs). b) Slip (Clean). c) Shock (Replace). d) Strain (Lift with knees)." 
+                }
+            ]
+        }
+    },
+    {
+        id: 5,
+        title: "Sample Question Paper - Set 5",
+        questions: {
+            q1_emp_obj: [
+                { q: "Listening barrier:", options: ["Noise", "Silence", "Focus", "None"], ans: "Noise" },
+                { q: "Self-regulation is:", options: ["Controlling emotions", "Eating", "Sleeping", "None"], ans: "Controlling emotions" },
+                { q: "File extension for Image:", options: [".jpg", ".mp3", ".txt", ".exe"], ans: ".jpg" },
+                { q: "Entrepreneurship helps:", options: ["Create wealth", "Reduce jobs", "Increase poverty", "None"], ans: "Create wealth" },
+                { q: "Recycle example:", options: ["Paper to pulp", "Burning plastic", "Throwing glass", "None"], ans: "Paper to pulp" },
+                { q: "SMART 'S':", options: ["Specific", "Simple", "Super", "Slow"], ans: "Specific" }
+            ],
+            q2_doc_obj: [
+                { q: "Styles window shortcut:", options: ["F11", "F5", "F7", "F1"], ans: "F11" },
+                { q: "Crop tool is for:", options: ["Images", "Text", "Tables", "None"], ans: "Images" },
+                { q: "Mail Merge Main Doc contains:", options: ["Common text", "Data", "List", "None"], ans: "Common text" },
+                { q: "Template saves:", options: ["Formatting", "Images", "Text", "All"], ans: "All" },
+                { q: "ToC is updated:", options: ["Manually", "Automatically", "Never", "None"], ans: "Manually (Right click)" },
+                { q: "Anchor 'As Character':", options: ["Moves with text flow", "Fixed on page", "Fixed to para", "None"], ans: "Moves with text flow" }
+            ],
+            q3_sheet_obj: [
+                { q: "Goal Seek needs:", options: ["Formula cell", "Target value", "Variable cell", "All"], ans: "All" },
+                { q: "Macro Security levels:", options: ["High, Med, Low", "1, 2, 3", "A, B, C", "None"], ans: "High, Med, Low" },
+                { q: "Shared spreadsheet conflict:", options: ["Resolved by user", "Deleted", "Ignored", "None"], ans: "Resolved by user" },
+                { q: "Link to External Data updates:", options: ["Every X seconds", "Never", "Once", "None"], ans: "Every X seconds" },
+                { q: "Scenario Manager allows:", options: ["Comparing outcomes", "Drawing", "Games", "None"], ans: "Comparing outcomes" },
+                { q: "Hyperlink shortcut:", options: ["Ctrl+K", "Ctrl+H", "Ctrl+L", "None"], ans: "Ctrl+K" }
+            ],
+            q4_dbms_obj: [
+                { q: "Entry Required 'Yes':", options: ["Mandatory field", "Optional", "Hidden", "None"], ans: "Mandatory field" },
+                { q: "DDL command:", options: ["CREATE", "SELECT", "INSERT", "UPDATE"], ans: "CREATE" },
+                { q: "DML command:", options: ["DELETE", "CREATE", "ALTER", "DROP"], ans: "DELETE" },
+                { q: "Sorting:", options: ["Ordering data", "Deleting data", "Hiding data", "None"], ans: "Ordering data" },
+                { q: "Report Wizard:", options: ["Creates printable report", "Deletes data", "Edits data", "None"], ans: "Creates printable report" },
+                { q: "Boolean stores:", options: ["True/False", "Text", "Date", "Number"], ans: "True/False" }
+            ],
+            q5_health_obj: [
+                { q: "Natural emergency:", options: ["Earthquake", "Fire", "Spill", "None"], ans: "Earthquake" },
+                { q: "AED use:", options: ["Heart attack", "Cut", "Burn", "None"], ans: "Heart attack" },
+                { q: "Evacuation point:", options: ["Assembly Area", "Toilet", "Roof", "None"], ans: "Assembly Area" },
+                { q: "Trip prevention:", options: ["Clean floor", "Wet floor", "Wires on floor", "None"], ans: "Clean floor" },
+                { q: "Healthy habit:", options: ["Exercise", "Smoking", "Junk food", "None"], ans: "Exercise" },
+                { q: "Blocked exit:", options: ["Dangerous", "Safe", "Allowed", "None"], ans: "Dangerous" }
+            ],
+            q6_q10_emp_short: [
+                { q: "(Communication) 'Feedback' importance.", ans: "Completes loop." },
+                { q: "(Self-Management) 'Self-Awareness'.", ans: "Knowing oneself." },
+                { q: "(ICT) 'Operating System'.", ans: "Hardware-User Interface." },
+                { q: "(Entrepreneurial) 'Society' role.", ans: "Community development." },
+                { q: "(Green Skills) 'Green Jobs'.", ans: "Eco-friendly jobs." }
+            ],
+            q11_q16_subj_short: [
+                { q: "(Digi Doc) Update Style.", ans: "Update to match selection." },
+                { q: "(Spreadsheet) Consolidate.", ans: "Summarize multiple sheets." },
+                { q: "(Spreadsheet) Goal Seek.", ans: "Reverse calculation." },
+                { q: "(DBMS) Foreign Key.", ans: "Link to other table." },
+                { q: "(Health) Fire Safety.", ans: "Prevention/Exit." },
+                { q: "(Health) First Aid Kit.", ans: "Bandage, Dettol." }
+            ],
+            q17_q21_competency: [
+                { 
+                    q: "<strong>(Digital Documentation)</strong><br>Task: Book Formatting.<br>a) How to make 'Chapter 1' Heading 1?<br>b) How to ensure 'Table 1' stays with its text?<br>c) How to generate index of words?<br>d) How to save layout for next book?", 
+                    ans: "a) Apply Style. b) Keep with next. c) Alphabetical Index. d) Save as Template." 
+                },
+                { 
+                    q: "<strong>(Spreadsheet)</strong><br>Marks Sheet: <table class='comp-table'><tr><th>Name</th><th>Math</th><th>Sci</th></tr><tr><td>Ali</td><td>80</td><td>70</td></tr></table><br>a) Formula for Average?<br>b) Macro to bold text. Steps?<br>c) Link to school website?<br>d) Protect 'Math' column?", 
+                    ans: "a) =AVERAGE(B2:C2). b) Record Macro. c) Hyperlink. d) Protect Sheet." 
+                },
+                { 
+                    q: "<strong>(DBMS - Table Based)</strong><br>Table: <strong>EMPLOYEE</strong><br><table class='comp-table'><tr><th>ID</th><th>Name</th><th>Dept</th></tr><tr><td>1</td><td>A</td><td>HR</td></tr><tr><td>2</td><td>B</td><td>IT</td></tr></table><br>SQL:<br>a) Select IT staff.<br>b) Select all.<br>c) Add (3, C, HR).<br>d) Remove ID 1.", 
+                    ans: "a) SELECT * FROM Employee WHERE Dept='IT';<br>b) SELECT * FROM Employee;<br>c) INSERT INTO Employee VALUES(3, 'C', 'HR');<br>d) DELETE FROM Employee WHERE ID=1;" 
+                },
+                { 
+                    q: "<strong>(DBMS - Design)</strong><br>Hotel DB: ROOMS and GUESTS.<br>a) PK for ROOMS?<br>b) FK in GUESTS?<br>c) Relationship?<br>d) Why use forms?", 
+                    ans: "a) RoomNo. b) RoomNo. c) One-to-Many. d) Easy entry." 
+                },
+                { 
+                    q: "<strong>(Health & Safety)</strong><br>Emergency:<br>a) Gas Leak. Action?<br>b) Earthquake. Action?<br>c) Electric Shock. Action?<br>d) Fainted person. Action?", 
+                    ans: "a) Evacuate/Ventilate. b) Drop/Cover/Hold. c) Power Off. d) Raise legs/CPR." 
+                }
+            ]
+        }
+    }
+];
+
+// ==========================================
+// RENDER LOGIC
+// ==========================================
+
+let currentSetIndex = 0;
+let showAnswers = false;
+
+function loadSet(index) {
+    currentSetIndex = index;
+    // Update Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === index);
+    });
+    renderPaper();
+}
+
+function toggleAnswerKey() {
+    showAnswers = !showAnswers;
+    renderPaper();
+}
+
+function renderPaper() {
+    const set = sets[currentSetIndex];
+    const paper = document.getElementById('paper-content');
+    
+    let html = `
+        <h1>CBSE Class X - Information Technology (402)</h1>
+        <h2>${set.title} (2026 Board Pattern)</h2>
+        <div class="exam-meta">
+            <span>Max Time: 2 Hours</span>
+            <span>Max Marks: 50</span>
+        </div>
+
+        <div class="section-header">SECTION A: OBJECTIVE TYPE QUESTIONS (24 Marks)</div>
+        <p><i>Answer any 20 out of 24 questions from the following sub-questions.</i></p>
+
+        <!-- Q1 Employability Objective -->
+        <div class="question-block">
+            <div class="q-main">
+                <span>Q.1 Answer any 4 out of 6 questions (Employability Skills).</span>
+                <span class="marks">1 x 4 = 4</span>
+            </div>
+            ${set.questions.q1_emp_obj.map((q, i) => `
+                <div class="q-sub">
+                    <span>${i+1}. ${q.q}</span>
+                    <span class="marks">1</span>
+                </div>
+                <div class="options-list">
+                    ${q.options.map(opt => `<li>${opt}</li>`).join('')}
+                </div>
+            `).join('')}
+        </div>
+
+        <!-- Q2 Digi Doc Objective -->
+        <div class="question-block">
+            <div class="q-main">
+                <span>Q.2 Answer any 5 out of 6 questions (Digital Documentation).</span>
+                <span class="marks">1 x 5 = 5</span>
+            </div>
+            ${set.questions.q2_doc_obj.map((q, i) => `
+                <div class="q-sub">
+                    <span>${i+1}. ${q.q}</span>
+                    <span class="marks">1</span>
+                </div>
+                <div class="options-list">
+                    ${q.options.map(opt => `<li>${opt}</li>`).join('')}
+                </div>
+            `).join('')}
+        </div>
+
+        <!-- Q3 Spreadsheet Objective -->
+        <div class="question-block">
+            <div class="q-main">
+                <span>Q.3 Answer any 5 out of 6 questions (Electronic Spreadsheet).</span>
+                <span class="marks">1 x 5 = 5</span>
+            </div>
+            ${set.questions.q3_sheet_obj.map((q, i) => `
+                <div class="q-sub">
+                    <span>${i+1}. ${q.q}</span>
+                    <span class="marks">1</span>
+                </div>
+                <div class="options-list">
+                    ${q.options.map(opt => `<li>${opt}</li>`).join('')}
+                </div>
+            `).join('')}
+        </div>
+
+        <!-- Q4 DBMS Objective -->
+        <div class="question-block">
+            <div class="q-main">
+                <span>Q.4 Answer any 5 out of 6 questions (DBMS).</span>
+                <span class="marks">1 x 5 = 5</span>
+            </div>
+            ${set.questions.q4_dbms_obj.map((q, i) => `
+                <div class="q-sub">
+                    <span>${i+1}. ${q.q}</span>
+                    <span class="marks">1</span>
+                </div>
+                <div class="options-list">
+                    ${q.options.map(opt => `<li>${opt}</li>`).join('')}
+                </div>
+            `).join('')}
+        </div>
+
+        <!-- Q5 Health Objective -->
+        <div class="question-block">
+            <div class="q-main">
+                <span>Q.5 Answer any 5 out of 6 questions (Health & Safety).</span>
+                <span class="marks">1 x 5 = 5</span>
+            </div>
+            ${set.questions.q5_health_obj.map((q, i) => `
+                <div class="q-sub">
+                    <span>${i+1}. ${q.q}</span>
+                    <span class="marks">1</span>
+                </div>
+                <div class="options-list">
+                    ${q.options.map(opt => `<li>${opt}</li>`).join('')}
+                </div>
+            `).join('')}
+        </div>
+
+        <div class="section-header">SECTION B: SUBJECTIVE TYPE QUESTIONS (26 Marks)</div>
+
+        <!-- Q6-Q10 Employability Short -->
+        <div class="question-block">
+            <div class="q-main">
+                <span>Answer any 3 out of the given 5 Short Answer Questions (Employability Skills).</span>
+                <span class="marks">2 x 3 = 6</span>
+            </div>
+            ${set.questions.q6_q10_emp_short.map((q, i) => `
+                <div class="q-sub">
+                    <span>Q.${6+i}. ${q.q}</span>
+                    <span class="marks">2</span>
+                </div>
+            `).join('')}
+        </div>
+
+        <!-- Q11-Q16 Subject Specific Short -->
+        <div class="question-block">
+            <div class="q-main">
+                <span>Answer any 4 out of the given 6 Short Answer Questions (Subject Specific).</span>
+                <span class="marks">2 x 4 = 8</span>
+            </div>
+            ${set.questions.q11_q16_subj_short.map((q, i) => `
+                <div class="q-sub">
+                    <span>Q.${11+i}. ${q.q}</span>
+                    <span class="marks">2</span>
+                </div>
+            `).join('')}
+        </div>
+
+        <!-- Q17-Q21 Competency Long -->
+        <div class="question-block">
+            <div class="q-main">
+                <span>Answer any 3 out of the given 5 Long Answer / Competency Questions.</span>
+                <span class="marks">4 x 3 = 12</span>
+            </div>
+            ${set.questions.q17_q21_competency.map((q, i) => `
+                <div class="q-sub" style="display:block;">
+                    <span>Q.${17+i}. ${q.q}</span>
+                    <span class="marks">4</span>
+                </div>
+            `).join('')}
+        </div>
+    `;
+
+    if (showAnswers) {
+        html += `
+            <div class="answer-key-section visible">
+                <h2>ANSWER KEY - ${set.title}</h2>
+                
+                <h3>SECTION A: OBJECTIVE (24 Marks)</h3>
+                <h4>Q1. Employability Skills</h4>
+                ${renderAnsRows(set.questions.q1_emp_obj, "1")}
+                <h4>Q2. Digital Doc</h4>
+                ${renderAnsRows(set.questions.q2_doc_obj, "2")}
+                <h4>Q3. Spreadsheet</h4>
+                ${renderAnsRows(set.questions.q3_sheet_obj, "3")}
+                <h4>Q4. DBMS</h4>
+                ${renderAnsRows(set.questions.q4_dbms_obj, "4")}
+                <h4>Q5. Health & Safety</h4>
+                ${renderAnsRows(set.questions.q5_health_obj, "5")}
+
+                <h3>SECTION B: SUBJECTIVE (26 Marks)</h3>
+                <h4>Employability Short Answer</h4>
+                ${renderAnsRows(set.questions.q6_q10_emp_short, "Q")}
+                <h4>Subject Specific Short Answer</h4>
+                ${renderAnsRows(set.questions.q11_q16_subj_short, "Q")}
+                <h4>Competency Based Long Answer</h4>
+                ${renderAnsRows(set.questions.q17_q21_competency, "Q")}
+            </div>
+        `;
+    }
+
+    paper.innerHTML = html;
+}
+
+function renderAnsRows(qArray, prefix) {
+    return qArray.map((q, i) => `
+        <div class="ans-row">
+            <span class="ans-q">${prefix}.${i+1}</span>
+            <span class="ans-text">${q.ans}</span>
+        </div>
+    `).join('');
+}
+
+// Init
+loadSet(0);
+
+</script>
+
+</body>
+</html>

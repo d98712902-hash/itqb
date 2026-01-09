@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Code 402: Exam Master</title>
+    <style>
+        :root {
+            --bg-body: #0a0a0f;
+            --bg-panel: #13131a;
+            --bg-card: #1c1c24;
+            --primary: #7000ff;
+            --accent: #00f2ea;
+            --success: #00b894;
+            --danger: #ff7675;
+            --text-main: #ffffff;
+            --text-muted: #a0a0b0;
+            --card-border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+
+        body { display: flex; height: 100vh; background-color: var(--bg-body); color: var(--text-main); overflow: hidden; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-panel);
+            border-right: var(--card-border);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 1.6rem; font-weight: 800;
+            background: linear-gradient(90deg, var(--accent), var(--primary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 30px; text-align: center; letter-spacing: 1px;
+        }
+
+        .nav-item {
+            padding: 14px; margin-bottom: 8px; cursor: pointer;
+            border-radius: 10px; color: var(--text-muted); font-weight: 600;
+            transition: 0.3s; display: flex; align-items: center; gap: 10px;
+        }
+        .nav-item:hover, .nav-item.active { background: rgba(112, 0, 255, 0.15); color: #fff; border-left: 3px solid var(--accent); }
+
+        /* Main */
+        .main { flex: 1; display: flex; flex-direction: column; position: relative; }
+
+        .header {
+            padding: 15px 30px; background: rgba(19, 19, 26, 0.95);
+            border-bottom: var(--card-border); display: flex;
+            justify-content: space-between; align-items: center; z-index: 10;
+        }
+
+        .unit-title { font-size: 1.4rem; font-weight: 700; }
+
+        /* Search & Toggle */
+        .controls { display: flex; gap: 20px; align-items: center; }
+        .search-box {
+            background: var(--bg-card); border: var(--card-border);
+            padding: 8px 15px; border-radius: 20px; color: white; width: 250px; outline: none;
+        }
+        .search-box:focus { border-color: var(--primary); }
+
+        .toggle-wrapper { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9rem; }
+        .switch { position: relative; display: inline-block; width: 46px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #333; border-radius: 34px; transition: .4s; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: .4s; }
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* Content Area */
+        .content-area { flex: 1; overflow-y: auto; padding: 30px; }
+        
+        /* Tabs */
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; border-bottom: var(--card-border); padding-bottom: 10px; }
+        .tab-btn { background: none; border: none; color: var(--text-muted); font-size: 1rem; font-weight: 600; cursor: pointer; padding: 5px 15px; }
+        .tab-btn.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+
+        /* Theory Cards */
+        .theory-card {
+            background: var(--bg-card); padding: 25px; border-radius: 12px;
+            margin-bottom: 20px; border: var(--card-border); border-left: 4px solid var(--primary);
+        }
+        .theory-card h3 { color: var(--accent); margin-bottom: 10px; }
+        .theory-card li { margin-bottom: 8px; color: #ddd; line-height: 1.6; }
+
+        /* Question Cards */
+        .q-container { display: grid; gap: 20px; }
+        .q-card {
+            background: var(--bg-card); padding: 25px; border-radius: 16px;
+            border: var(--card-border); position: relative;
+        }
+        
+        .tags { margin-bottom: 15px; display: flex; gap: 5px; }
+        .tag { font-size: 0.75rem; padding: 3px 8px; border-radius: 4px; font-weight: 700; }
+        .t-imp { background: rgba(255, 118, 117, 0.2); color: #ff7675; }
+        .t-pyq { background: rgba(253, 203, 110, 0.2); color: #ffeaa7; }
+        .t-comp { background: rgba(85, 239, 196, 0.2); color: #55efc4; }
+
+        .question-text { font-size: 1.15rem; font-weight: 500; margin-bottom: 20px; color: #fff; line-height: 1.5; }
+
+        /* Subjective Mode Elements */
+        .btn-reveal {
+            background: #2d2d3a; color: var(--accent); border: 1px solid var(--accent);
+            padding: 8px 20px; border-radius: 20px; cursor: pointer; font-weight: 600;
+            transition: 0.2s;
+        }
+        .btn-reveal:hover { background: var(--accent); color: #000; }
+        
+        .subjective-ans {
+            margin-top: 15px; padding: 15px; background: rgba(0,0,0,0.2);
+            border-radius: 8px; border-left: 3px solid var(--success); display: none; color: #ccc;
+        }
+
+        /* Quiz Mode Elements */
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .opt-btn {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+            padding: 15px; border-radius: 12px; color: #ccc; cursor: pointer;
+            text-align: left; transition: 0.2s; font-size: 0.95rem; display: flex; align-items: center;
+        }
+        .opt-btn:hover { background: rgba(255,255,255,0.08); }
+        
+        .opt-btn.correct { background: rgba(0, 184, 148, 0.2); border-color: var(--success); color: var(--success); }
+        .opt-btn.wrong { background: rgba(214, 48, 49, 0.2); border-color: var(--danger); color: var(--danger); opacity: 0.6; }
+        .disabled { pointer-events: none; }
+
+        /* Score Bar */
+        .score-bar {
+            position: fixed; bottom: 30px; right: 30px;
+            background: var(--bg-panel); padding: 15px 30px;
+            border-radius: 30px; border: 1px solid var(--primary);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); font-weight: bold;
+            display: none; z-index: 100;
+        }
+
+        /* Helpers */
+        .hidden { display: none; }
+        .show { display: block; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-body); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand">IT 402 MASTER</div>
+        <div class="nav-item active" onclick="loadUnit(0)">Unit 1: Digital Doc</div>
+        <div class="nav-item" onclick="loadUnit(1)">Unit 2: Spreadsheet</div>
+        <div class="nav-item" onclick="loadUnit(2)">Unit 3: RDBMS</div>
+        <div class="nav-item" onclick="loadUnit(3)">Unit 4: Web & Safety</div>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <div class="unit-title" id="page-title">Unit 1</div>
+            <div class="controls">
+                <div class="toggle-wrapper">
+                    <span>Quiz Mode</span>
+                    <label class="switch">
+                        <input type="checkbox" id="quizToggle" onchange="toggleMode()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <input type="text" class="search-box" placeholder="Search..." onkeyup="filterQs(this.value)">
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('theory')">Quick Notes</button>
+                <button class="tab-btn" onclick="switchTab('questions')">Question Bank</button>
+            </div>
+
+            <div id="theory-section"></div>
+            <div id="question-section" class="q-container hidden"></div>
+        </div>
+
+        <div class="score-bar" id="scoreBoard">
+            Score: <span id="scoreVal" style="color: var(--accent);">0</span> / <span id="totalVal">0</span>
+        </div>
+    </div>
+
+<script>
+// =======================================================
+// DATABASE (Subjective vs Objective Mapping)
+// =======================================================
+// q_sub: Subjective Question (Longer)
+// q_obj: Objective Question (Short/Direct for Quiz)
+// a_sub: Subjective Answer
+// opts: Options for Quiz
+// c: Correct Option Index
+// t: Tags
+
+const database = [
+    {
+        id: 0,
+        title: "Unit 1: Digital Documentation (Writer)",
+        theory: [
+            { t: "Styles & Formatting", c: "<ul><li><b>Style:</b> Set of formats. F11 opens window.</li><li><b>Categories:</b> Page, Paragraph, Character, Frame, List, Table.</li><li><b>Fill Format Mode:</b> Apply styles rapidly.</li></ul>" },
+            { t: "Images", c: "<ul><li><b>Anchoring:</b> Page, Para, Char, As Char.</li><li><b>Wrap Through:</b> Background image/Watermark.</li><li><b>Crop:</b> Keep Scale vs Keep Size.</li></ul>" },
+            { t: "Advanced Features", c: "<ul><li><b>TOC:</b> Automated index from Headings. Protected by default.</li><li><b>Template (.ott):</b> Blueprint for docs.</li><li><b>Mail Merge:</b> Main Doc + Data Source.</li></ul>" }
+        ],
+        questions: [
+            // STYLES (15)
+            { q_sub: "Define a Style in Writer and list its main categories.", q_obj: "Which of the following is NOT a style category in Writer?", a_sub: "A style is a set of formats (font, color, margins) saved with a name. Categories: Paragraph, Character, Page, Frame, List, Table.", opts: ["Paragraph Style", "Page Style", "Image Style", "Frame Style"], c: 2, t: ["Def", "IMP"] },
+            { q_sub: "Which shortcut key is used to open the Styles and Formatting window?", q_obj: "Shortcut key for Styles window?", a_sub: "The F11 function key is used.", opts: ["F5", "F11", "Ctrl+S", "F7"], c: 1, t: ["MCQ", "PYQ"] },
+            { q_sub: "Explain the use of Fill Format Mode.", q_obj: "Tool to apply style to multiple areas quickly?", a_sub: "It is used to apply a selected style to multiple scattered paragraphs or items quickly by simply clicking on them.", opts: ["Format Painter", "Fill Format Mode", "Clone", "Style Bucket"], c: 1, t: ["IMP"] },
+            { q_sub: "Differentiate between Paragraph and Character styles.", q_obj: "Style affecting only selected words?", a_sub: "Paragraph styles affect the entire paragraph (alignment, spacing). Character styles affect only selected text (font, bold, color).", opts: ["Paragraph Style", "Page Style", "Character Style", "List Style"], c: 2, t: ["Comp"] },
+            { q_sub: "Which style category should be used to change page margins and background?", q_obj: "Style for Page Margins?", a_sub: "Page Style.", opts: ["Frame Style", "Page Style", "Table Style", "List Style"], c: 1, t: ["MCQ"] },
+            { q_sub: "How can you create a new style from a selection?", q_obj: "Create style from selection option is in?", a_sub: "Select formatted text -> Open Styles Window -> Click 'New Style from Selection' icon -> Name it.", opts: ["File Menu", "Styles Window", "Edit Menu", "Insert Menu"], c: 1, t: ["Steps"] },
+            { q_sub: "What happens if you manually format text that has a style applied?", q_obj: "Manual formatting vs Style formatting?", a_sub: "Manual formatting takes precedence (overrides) the style settings.", opts: ["Style wins", "Manual wins", "Error occurs", "Text deletes"], c: 1, t: ["Concept"] },
+            { q_sub: "Which style is used to format numbering or bullets?", q_obj: "Style for Bullets?", a_sub: "List Style.", opts: ["Paragraph", "List", "Frame", "Character"], c: 1, t: ["MCQ"] },
+            { q_sub: "What is the file extension for a Writer Template?", q_obj: "Extension for Template?", a_sub: ".ott (OpenDocument Text Template).", opts: [".odt", ".ods", ".ott", ".opt"], c: 2, t: ["PYQ"] },
+            { q_sub: "Does opening a template modify the original template file?", q_obj: "Opening a template creates?", a_sub: "No, it creates a new untitled document based on the template. The original remains untouched.", opts: ["Original File", "New Copy", "PDF", "Read-only file"], c: 1, t: ["Comp"] },
+            
+            // IMAGES (15)
+            { q_sub: "What are the four types of Anchoring available in Writer?", q_obj: "Which is NOT an anchor type?", a_sub: "1. To Page\n2. To Paragraph\n3. To Character\n4. As Character", opts: ["To Page", "To Paragraph", "To Frame", "As Character"], c: 2, t: ["Theory"] },
+            { q_sub: "Which anchoring mode makes the image move along with the text flow like a letter?", q_obj: "Anchor moving with text flow?", a_sub: "As Character.", opts: ["To Page", "To Paragraph", "As Character", "To Frame"], c: 2, t: ["MCQ"] },
+            { q_sub: "Explain the 'Wrap Through' text wrapping option.", q_obj: "Wrap setting for Watermark?", a_sub: "The text flows over the image. Used for watermarks when transparency is adjusted.", opts: ["Page Wrap", "Wrap Through", "Optimal", "No Wrap"], c: 1, t: ["PYQ"] },
+            { q_sub: "What do the Green handles on an image indicate?", q_obj: "Green handles indicate?", a_sub: "They indicate the image is selected and can be resized.", opts: ["Fixed", "Selected/Resize", "Locked", "Corrupt"], c: 1, t: ["Obs"] },
+            { q_sub: "Which key allows maintaining the aspect ratio while resizing?", q_obj: "Key to maintain aspect ratio?", a_sub: "Shift Key.", opts: ["Ctrl", "Alt", "Shift", "Tab"], c: 2, t: ["MCQ"] },
+            { q_sub: "What is Cropping?", q_obj: "Removing unwanted outer areas?", a_sub: "Removing unwanted outer areas of an image.", opts: ["Resizing", "Cropping", "Rotating", "Anchoring"], c: 1, t: ["Def"] },
+            { q_sub: "Difference between 'Keep Scale' and 'Keep Image Size' in cropping.", q_obj: "Crop option that zooms image?", a_sub: "Keep Scale: Resizes image to fit crop box (Zoom effect).\nKeep Size: Only crops, size of image changes.", opts: ["Keep Scale", "Keep Size", "Keep Ratio", "None"], c: 0, t: ["Adv"] },
+            { q_sub: "How do you group multiple shapes?", q_obj: "Menu to Group objects?", a_sub: "Select objects (Shift+Click) -> Right Click -> Group -> Group.", opts: ["Format", "Right Click", "Insert", "View"], c: 1, t: ["Steps"] },
+            { q_sub: "Which toolbar appears when an image is selected?", q_obj: "Toolbar for images?", a_sub: "Image Toolbar.", opts: ["Standard", "Formatting", "Image", "Drawing"], c: 2, t: ["MCQ"] },
+            { q_sub: "How to rotate an image?", q_obj: "Handle color for Rotation?", a_sub: "Use the Rotate tool. Handles turn Red.", opts: ["Green", "Blue", "Red", "Yellow"], c: 2, t: ["MCQ"] },
+
+            // TOC & MAIL MERGE (15)
+            { q_sub: "What is a Table of Contents (TOC)?", q_obj: "TOC stands for?", a_sub: "An automated list of headings and page numbers at the start of a document.", opts: ["Table of Columns", "Table of Contents", "Text of Context", "Total Count"], c: 1, t: ["Def"] },
+            { q_sub: "What is the prerequisite to generate a TOC automatically?", q_obj: "Requirement for Auto TOC?", a_sub: "The document must use Heading Styles (Heading 1, Heading 2, etc.).", opts: ["Images", "Tables", "Heading Styles", "Borders"], c: 2, t: ["IMP"] },
+            { q_sub: "Is the TOC editable by typing directly?", q_obj: "Is TOC protected by default?", a_sub: "No, it is protected against manual changes by default.", opts: ["Yes", "No", "Sometimes", "Only Admin"], c: 0, t: ["MCQ"] },
+            { q_sub: "How do you update a TOC?", q_obj: "Update TOC via?", a_sub: "Right Click on TOC -> Update Index.", opts: ["File Menu", "Right Click", "Insert Menu", "Edit Menu"], c: 1, t: ["Steps"] },
+            { q_sub: "Define Mail Merge.", q_obj: "Creating multiple docs from one template?", a_sub: "A feature to create multiple documents (letters/labels) by merging a template with a data source.", opts: ["Consolidate", "Mail Merge", "Scenario", "Goal Seek"], c: 1, t: ["Def"] },
+            { q_sub: "What are the two components of Mail Merge?", q_obj: "Components of Mail Merge?", a_sub: "1. Main Document\n2. Data Source.", opts: ["Doc & Image", "Doc & Data Source", "Table & Query", "File & Folder"], c: 1, t: ["Theory"] },
+            { q_sub: "Can a spreadsheet be a data source for Mail Merge?", q_obj: "Can spreadsheet be data source?", a_sub: "Yes.", opts: ["Yes", "No", "Only SQL", "Only Text"], c: 0, t: ["MCQ"] },
+            { q_sub: "What color background do mail merge fields have?", q_obj: "Field shading color?", a_sub: "Grey.", opts: ["White", "Blue", "Grey", "Yellow"], c: 2, t: ["Obs"] },
+            { q_sub: "How do deletions appear in Track Changes?", q_obj: "Track Changes Deletion look?", a_sub: "Strikethrough.", opts: ["Bold", "Strikethrough", "Hidden", "Italic"], c: 1, t: ["MCQ"] },
+            { q_sub: "How to accept or reject changes?", q_obj: "Menu to Manage Changes?", a_sub: "Edit > Track Changes > Manage.", opts: ["File", "Edit", "View", "Tools"], c: 1, t: ["Steps"] }
+        ]
+    },
+    {
+        id: 1,
+        title: "Unit 2: Spreadsheet (Calc)",
+        theory: [
+            { t: "Analysis Tools", c: "<ul><li><b>Consolidate:</b> Merge sheets. <b>Subtotal:</b> Group sorted data. <b>Goal Seek:</b> Find input for target output.</li></ul>" },
+            { t: "Linking & Macros", c: "<ul><li><b>Hyperlink:</b> Relative vs Absolute. <b>Sharing:</b> Tools > Share. <b>Macros:</b> Record steps in Basic.</li></ul>" }
+        ],
+        questions: [
+            { q_sub: "What is Consolidate function?", q_obj: "Function to combine data ranges?", a_sub: "It combines data from multiple ranges or sheets into a single summary range using functions like Sum.", opts: ["Subtotal", "Consolidate", "Solver", "Merge"], c: 1, t: ["Def"] },
+            { q_sub: "What is the prerequisite for Subtotals?", q_obj: "Requirement for Subtotal?", a_sub: "The data must be sorted by the group column.", opts: ["Filtered", "Sorted", "Colored", "Formatted"], c: 1, t: ["IMP"] },
+            { q_sub: "Define Goal Seek.", q_obj: "Tool for Reverse Calculation?", a_sub: "A tool used to find the unknown input value required to achieve a specific target output.", opts: ["Solver", "Goal Seek", "Scenario", "Macro"], c: 1, t: ["PYQ"] },
+            { q_sub: "Difference between Goal Seek and Solver?", q_obj: "Solver handles?", a_sub: "Goal Seek handles 1 variable. Solver handles multiple variables and constraints.", opts: ["1 Variable", "Multiple Variables", "Only Text", "Only Dates"], c: 1, t: ["Comp"] },
+            { q_sub: "What are Scenarios?", q_obj: "Saved set of input values?", a_sub: "A tool to save different sets of input values in the same cells (e.g., Best Case, Worst Case) for what-if analysis.", opts: ["Scenario", "Template", "Goal", "Link"], c: 0, t: ["Def"] },
+            { q_sub: "Differentiate Relative vs Absolute Hyperlink.", q_obj: "Path '../file.ods' is?", a_sub: "Absolute: Full path (C:/file). Relative: Partial path (../file) relative to current file.", opts: ["Absolute", "Relative", "Fixed", "Broken"], c: 1, t: ["IMP"] },
+            { q_sub: "How do you share a spreadsheet?", q_obj: "Menu to Share Spreadsheet?", a_sub: "Tools > Share Spreadsheet.", opts: ["File", "Edit", "Tools", "Data"], c: 2, t: ["Steps"] },
+            { q_sub: "What is a Macro?", q_obj: "Recorded sequence of commands?", a_sub: "A recorded sequence of commands or keystrokes saved for later use to automate tasks.", opts: ["Macro", "Function", "Formula", "Scenario"], c: 0, t: ["Def"] },
+            { q_sub: "Which language is used for Macros?", q_obj: "Macro Language?", a_sub: "LibreOffice Basic.", opts: ["Java", "C++", "Basic", "Python"], c: 2, t: ["MCQ"] },
+            { q_sub: "Where are macros stored by default?", q_obj: "Default Macro Library?", a_sub: "Standard Library (Module1).", opts: ["Main", "Standard", "User", "Basic"], c: 1, t: ["Theory"] },
+            { q_sub: "What is the default function in Consolidate?", q_obj: "Default Consolidate function?", a_sub: "Sum.", opts: ["Average", "Count", "Sum", "Max"], c: 2, t: ["MCQ"] },
+            { q_sub: "Can you delete a sheet in Shared mode?", q_obj: "Delete sheet in Shared mode?", a_sub: "No.", opts: ["Yes", "No", "Only Admin", "Sometimes"], c: 1, t: ["Comp"] },
+            { q_sub: "How to Link External Data?", q_obj: "Menu for External Data?", a_sub: "Sheet > Link to External Data.", opts: ["File", "Insert", "Sheet", "Data"], c: 2, t: ["Steps"] },
+            { q_sub: "What visual cue represents a comment?", q_obj: "Comment indicator?", a_sub: "A small red dot in the cell corner.", opts: ["Green Dot", "Red Dot", "Blue Border", "Yellow Fill"], c: 1, t: ["Obs"] },
+            { q_sub: "Shortcut for Select All?", q_obj: "Select All Shortcut?", a_sub: "Ctrl + A.", opts: ["Ctrl + S", "Ctrl + A", "Shift + A", "Alt + A"], c: 1, t: ["Basic"] }
+        ]
+    },
+    {
+        id: 2,
+        title: "Unit 3: RDBMS (Base)",
+        theory: [
+            { t: "Database Concepts", c: "<ul><li><b>RDBMS:</b> Data in Tables. <b>PK:</b> Unique. <b>FK:</b> Linker.</li></ul>" },
+            { t: "Objects & SQL", c: "<ul><li><b>Objects:</b> Table, Query, Form, Report. <b>SQL:</b> Select, Insert, Update, Delete.</li></ul>" }
+        ],
+        questions: [
+            { q_sub: "What is a Primary Key?", q_obj: "Key that uniquely identifies record?", a_sub: "A field that uniquely identifies each record in a table. Cannot be Null or Duplicate.", opts: ["Foreign Key", "Primary Key", "Alternate Key", "Candidate Key"], c: 1, t: ["IMP"] },
+            { q_sub: "What is a Foreign Key?", q_obj: "Key linking to another table?", a_sub: "A field in one table that refers to the Primary Key of another table.", opts: ["Primary", "Foreign", "Composite", "Unique"], c: 1, t: ["Def"] },
+            { q_sub: "Define RDBMS.", q_obj: "DBMS storing data in tables?", a_sub: "Relational Database Management System. Stores data in tables linked by common fields.", opts: ["Flat File", "RDBMS", "Network", "Tree"], c: 1, t: ["PYQ"] },
+            { q_sub: "List 4 objects of Base.", q_obj: "Which is NOT a Base object?", a_sub: "Table, Query, Form, Report.", opts: ["Table", "Query", "Form", "Spreadsheet"], c: 3, t: ["Theory"] },
+            { q_sub: "What is Referential Integrity?", q_obj: "Rule ensuring data consistency?", a_sub: "A rule that prevents inconsistent data (e.g., deleting a parent record that has related child records).", opts: ["Redundancy", "Integrity", "Security", "Backup"], c: 1, t: ["IMP"] },
+            { q_sub: "SQL command to retrieve data?", q_obj: "SQL to get data?", a_sub: "SELECT.", opts: ["GET", "SELECT", "SHOW", "FIND"], c: 1, t: ["MCQ"] },
+            { q_sub: "SQL command to modify data?", q_obj: "SQL to modify data?", a_sub: "UPDATE.", opts: ["CHANGE", "MODIFY", "UPDATE", "ALTER"], c: 2, t: ["MCQ"] },
+            { q_sub: "SQL command to remove records?", q_obj: "SQL to remove records?", a_sub: "DELETE.", opts: ["REMOVE", "DROP", "DELETE", "CUT"], c: 2, t: ["MCQ"] },
+            { q_sub: "Difference between Char and Varchar?", q_obj: "Variable length text type?", a_sub: "Char is fixed length. Varchar is variable length (saves space).", opts: ["Char", "Varchar", "Memo", "Text"], c: 1, t: ["Comp"] },
+            { q_sub: "Data type for Images?", q_obj: "Data type for Photo?", a_sub: "Binary or LongVarBinary (Image).", opts: ["Text", "Decimal", "Binary", "Boolean"], c: 2, t: ["MCQ"] },
+            { q_sub: "Extension for Base file?", q_obj: "Base extension?", a_sub: ".odb", opts: [".ods", ".odb", ".odt", ".odp"], c: 1, t: ["MCQ"] },
+            { q_sub: "What is a Query?", q_obj: "Object to retrieve specific data?", a_sub: "A request to retrieve specific data from the database matching criteria.", opts: ["Table", "Form", "Report", "Query"], c: 3, t: ["Def"] },
+            { q_sub: "What is a Report?", q_obj: "Object for printing summary?", a_sub: "A formatted summary of data suitable for printing.", opts: ["Table", "Query", "Form", "Report"], c: 3, t: ["Def"] },
+            { q_sub: "Which view allows defining table structure?", q_obj: "View to define structure?", a_sub: "Design View.", opts: ["Datasheet", "Design", "Layout", "Wizard"], c: 1, t: ["MCQ"] },
+            { q_sub: "What is DDL?", q_obj: "Command to create table is?", a_sub: "Data Definition Language (Create, Alter, Drop).", opts: ["DDL", "DML", "TCL", "DCL"], c: 0, t: ["Theory"] }
+        ]
+    },
+    {
+        id: 3,
+        title: "Unit 4: Health & Safety",
+        theory: [
+            { t: "Hazards & Fire", c: "<ul><li><b>Hazards:</b> Physical, Chemical, Biological.</li><li><b>Fire:</b> PASS (Extinguisher). RACE (Rescue).</li></ul>" },
+            { t: "Safety", c: "<ul><li><b>Evacuation:</b> Assembly Point. <b>Ergonomics:</b> 20-20-20 Rule. Monitor at eye level.</li></ul>" }
+        ],
+        questions: [
+            { q_sub: "Define Hazard.", q_obj: "Potential to cause harm?", a_sub: "Anything with the potential to cause harm.", opts: ["Risk", "Hazard", "Safety", "Accident"], c: 1, t: ["Def"] },
+            { q_sub: "What is an Assembly Point?", q_obj: "Gathering spot after evacuation?", a_sub: "A designated safe area outside the building where people gather after evacuation.", opts: ["Lobby", "Basement", "Assembly Point", "Roof"], c: 2, t: ["IMP"] },
+            { q_sub: "Expand PASS.", q_obj: "P in PASS?", a_sub: "Pull, Aim, Squeeze, Sweep.", opts: ["Push", "Pull", "Pass", "Put"], c: 1, t: ["PYQ"] },
+            { q_sub: "Expand RACE.", q_obj: "R in RACE?", a_sub: "Rescue, Alarm, Contain, Evacuate.", opts: ["Run", "Rescue", "Race", "Ring"], c: 1, t: ["Theory"] },
+            { q_sub: "Which fire extinguisher for Electrical fires?", q_obj: "Extinguisher for Electric fire?", a_sub: "CO2 (Carbon Dioxide).", opts: ["Water", "Foam", "CO2", "Sand"], c: 2, t: ["MCQ"] },
+            { q_sub: "What is Ergonomics?", q_obj: "Fitting workplace to worker?", a_sub: "The science of fitting the workplace to the worker to prevent strain/injury.", opts: ["Economics", "Ergonomics", "Physics", "Mechanics"], c: 1, t: ["Def"] },
+            { q_sub: "State the 20-20-20 Rule.", q_obj: "20-20-20 Rule prevents?", a_sub: "Every 20 mins, look 20 feet away for 20 seconds. Prevents eye strain.", opts: ["Back Pain", "Eye Strain", "Wrist Pain", "Headache"], c: 1, t: ["IMP"] },
+            { q_sub: "What is RSI?", q_obj: "RSI stands for?", a_sub: "Repetitive Strain Injury.", opts: ["Real Safe Injury", "Repetitive Strain Injury", "Right Safety Index", "None"], c: 1, t: ["Def"] },
+            { q_sub: "First step in case of Electric Shock?", q_obj: "Step 1 in Electric Shock?", a_sub: "Switch off the power source.", opts: ["Pull Victim", "Throw Water", "Switch off Power", "Call 100"], c: 2, t: ["IMP"] },
+            { q_sub: "Emergency number for Fire in India?", q_obj: "Fire Emergency No?", a_sub: "101.", opts: ["100", "101", "102", "108"], c: 1, t: ["MCQ"] },
+            { q_sub: "Give an example of Physical Hazard.", q_obj: "Example of Physical Hazard?", a_sub: "Slippery floor, Noise, Loose wires.", opts: ["Virus", "Acid", "Slippery Floor", "Stress"], c: 2, t: ["MCQ"] },
+            { q_sub: "Class B fire involves?", q_obj: "Class B Fire?", a_sub: "Flammable Liquids (Oil, Petrol).", opts: ["Solids", "Liquids", "Gases", "Metals"], c: 1, t: ["Theory"] },
+            { q_sub: "Treatment for minor burns?", q_obj: "Treat minor burn?", a_sub: "Cool running water.", opts: ["Ice", "Oil", "Cool Water", "Butter"], c: 2, t: ["Comp"] },
+            { q: "Who is responsible for workplace safety?", q_obj: "Responsible for safety?", a_sub: "Everyone (Employers and Employees).", opts: ["Boss", "Govt", "Everyone", "HR"], c: 2, t: ["MCQ"] },
+            { q_sub: "What is Evacuation?", q_obj: "Emptying building safely?", a_sub: "The process of emptying a building safely during an emergency.", opts: ["Evacuation", "Drill", "Assembly", "Rescue"], c: 0, t: ["Def"] }
+        ]
+    }
+];
+
+// ==========================================
+// LOGIC
+// ==========================================
+let currentUnit = 0;
+let quizMode = false;
+let score = 0;
+let totalQs = 0;
+
+window.onload = () => { loadUnit(0); };
+
+function loadUnit(index) {
+    currentUnit = index;
+    const unit = database[index];
+    
+    document.getElementById('page-title').innerText = unit.title;
+    document.querySelectorAll('.nav-item').forEach((b, i) => b.classList.toggle('active', i === index));
+
+    renderTheory(unit.theory);
+    renderQuestions(unit.questions);
+    
+    switchTab('theory');
+    // Reset Quiz
+    document.getElementById('quizToggle').checked = false;
+    toggleMode();
+}
+
+function renderTheory(data) {
+    document.getElementById('theory-section').innerHTML = data.map(item => `
+        <div class="theory-card">
+            <h3>${item.t}</h3>
+            <div>${item.c}</div>
+        </div>
+    `).join('');
+}
+
+function renderQuestions(data) {
+    totalQs = data.length;
+    score = 0;
+    updateScore();
+    
+    // Logic determines HTMl generation based on Mode
+    const container = document.getElementById('question-section');
+    container.innerHTML = ""; // Clear
+
+    data.forEach((item, i) => {
+        const card = document.createElement('div');
+        card.className = "q-card";
+        card.id = `q-card-${i}`;
+        
+        // Tags
+        let tagHtml = item.t.map(t => {
+            let cls = t.includes('IMP') ? 't-imp' : t.includes('PYQ') ? 't-pyq' : 't-comp';
+            return `<span class="tag ${cls}">${t}</span>`;
+        }).join('');
+
+        // Quiz Mode HTML (Objective)
+        if (quizMode) {
+            let optsHtml = item.opts.map((opt, idx) => 
+                `<button class="opt-btn" onclick="checkAns(${i}, ${idx}, ${item.c}, this)">${opt}</button>`
+            ).join('');
+            
+            card.innerHTML = `
+                <div class="tags">${tagHtml}</div>
+                <div class="question-text">Q${i+1}. ${item.q_obj}</div>
+                <div class="options-grid">${optsHtml}</div>
+            `;
+        } 
+        // Normal Mode HTML (Subjective)
+        else {
+            card.innerHTML = `
+                <div class="tags">${tagHtml}</div>
+                <div class="question-text">Q${i+1}. ${item.q_sub}</div>
+                <button class="btn-reveal" onclick="reveal(${i})">Show Answer</button>
+                <div id="ans-${i}" class="subjective-ans">${item.a_sub}</div>
+            `;
+        }
+        
+        container.appendChild(card);
+    });
+}
+
+function toggleMode() {
+    quizMode = document.getElementById('quizToggle').checked;
+    const scoreBar = document.getElementById('scoreBoard');
+    
+    // Re-render questions
+    renderQuestions(database[currentUnit].questions);
+    
+    if (quizMode) {
+        scoreBar.style.display = 'block';
+        if (document.getElementById('theory-section').style.display !== 'none') switchTab('questions');
+    } else {
+        scoreBar.style.display = 'none';
+    }
+}
+
+function reveal(id) {
+    const el = document.getElementById(`ans-${id}`);
+    const btn = el.previousElementSibling;
+    if (el.style.display === 'block') {
+        el.style.display = 'none';
+        btn.innerText = "Show Answer";
+    } else {
+        el.style.display = 'block';
+        btn.innerText = "Hide Answer";
+    }
+}
+
+function checkAns(qIdx, selected, correct, btn) {
+    const parent = btn.parentElement;
+    if(parent.classList.contains('answered')) return;
+    parent.classList.add('answered');
+    
+    const btns = parent.querySelectorAll('.opt-btn');
+    
+    if (selected === correct) {
+        btn.classList.add('correct');
+        score++;
+    } else {
+        btn.classList.add('wrong');
+        btns[correct].classList.add('correct');
+    }
+    
+    btns.forEach(b => b.classList.add('disabled'));
+    updateScore();
+}
+
+function updateScore() {
+    document.getElementById('scoreVal').innerText = score;
+    document.getElementById('totalVal').innerText = totalQs;
+}
+
+function switchTab(tab) {
+    const tSec = document.getElementById('theory-section');
+    const qSec = document.getElementById('question-section');
+    const tabs = document.querySelectorAll('.tab-btn');
+
+    if (tab === 'theory') {
+        tSec.classList.remove('hidden'); qSec.classList.add('hidden');
+        tabs[0].classList.add('active'); tabs[1].classList.remove('active');
+    } else {
+        tSec.classList.add('hidden'); qSec.classList.remove('hidden');
+        tabs[0].classList.remove('active'); tabs[1].classList.add('active');
+    }
+}
+
+function filterQs(text) {
+    text = text.toLowerCase();
+    const cards = document.querySelectorAll('.q-card');
+    cards.forEach(card => {
+        const txt = card.innerText.toLowerCase();
+        card.style.display = txt.includes(text) ? 'block' : 'none';
+    });
+    if(text.length > 0) switchTab('questions');
+}
+</script>
+</body>
+</html>

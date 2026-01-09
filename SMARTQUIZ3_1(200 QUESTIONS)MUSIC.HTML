@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Code 402: Ultimate 200 Question Quiz</title>
+    <!-- OCR Engine -->
+    <script src='https://unpkg.com/tesseract.js@v2.1.0/dist/tesseract.min.js'></script>
+    <style>
+        :root {
+            --bg: #1a1a2e;
+            --card: #16213e;
+            --accent: #0f3460;
+            --highlight: #e94560;
+            --text: #ffffff;
+            --correct: #2ecc71;
+            --wrong: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-top: 70px; /* Space for fixed header */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Header & Progress */
+        .header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: rgba(22, 33, 62, 0.95);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            border-bottom: 2px solid var(--highlight);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .music-btn {
+            background: transparent;
+            border: 1px solid var(--highlight);
+            color: var(--highlight);
+            padding: 5px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        .music-btn.playing {
+            background: var(--highlight);
+            color: white;
+            box-shadow: 0 0 10px var(--highlight);
+        }
+        
+        .progress-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--highlight);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Main Container */
+        .container {
+            width: 95%;
+            max-width: 700px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-bottom: 50px;
+        }
+
+        /* Question Card */
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .meta-tags {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .tag {
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .tag-pyq { background: #f1c40f; color: #000; } /* Yellow */
+        .tag-imp { background: #e74c3c; color: #fff; } /* Red */
+        .tag-comp { background: #3498db; color: #fff; } /* Blue */
+        .tag-unit { background: #9b59b6; color: #fff; } /* Purple */
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .option-btn {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+        .option-btn.correct { background: rgba(46, 204, 113, 0.2); border-color: var(--correct); color: var(--correct); }
+        .option-btn.wrong { background: rgba(231, 76, 60, 0.2); border-color: var(--wrong); color: var(--wrong); }
+
+        /* Canvas Section */
+        .canvas-area {
+            position: relative;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 250px;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        .canvas-overlay {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(0,0,0,0.1);
+            font-size: 1.5rem;
+            font-weight: 800;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Controls */
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            color: white;
+            text-transform: uppercase;
+        }
+        .btn-clear { background: #34495e; }
+        .btn-check { background: var(--highlight); }
+        .btn-next { background: var(--correct); display: none; }
+        .btn-skip { background: #7f8c8d; grid-column: 3; }
+
+        #status-bar {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #bdc3c7;
+            height: 20px;
+        }
+
+        /* Loader */
+        #loader {
+            display: none; /* Hidden by default, JS controls it */
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            color: white;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader" style="display: flex;">initializing AI... Please wait...</div>
+
+    <div class="header">
+        <div>IT 402 <strong>MASTER QUIZ</strong></div>
+        <div class="header-controls">
+            <button class="music-btn" id="music-toggle" onclick="toggleMusic()">🎵 Music: OFF</button>
+            <div>Score: <span id="score">0</span> / <span id="total">200</span></div>
+        </div>
+        <div class="progress-container"><div class="progress-bar" id="p-bar"></div></div>
+    </div>
+
+    <div class="container">
+        
+        <!-- Question Card -->
+        <div class="card">
+            <div class="meta-tags" id="tags"></div>
+            <div class="question-text" id="q-text">Loading...</div>
+            <div class="options-grid" id="opt-area"></div>
+        </div>
+
+        <!-- Writing Pad -->
+        <div class="card">
+            <div class="canvas-area">
+                <div class="canvas-overlay">Write Answer Here</div>
+                <canvas id="paint"></canvas>
+            </div>
+            <div id="status-bar"><span id="ocr-status">Draw the answer and click Check</span></div>
+            <div class="controls">
+                <button class="btn btn-clear" onclick="playClick(); clearCanvas()">Clear</button>
+                <button class="btn btn-check" id="btn-check" onclick="playClick(); recognize()">Check</button>
+                <button class="btn btn-next" id="btn-next" onclick="playClick(); nextQ()">Next</button>
+                <button class="btn btn-skip" id="btn-skip" onclick="playClick(); skipQ()">Skip</button>
+            </div>
+           <H4>Either click the choice(BORING WAY) OR draw the choice in capital</h4>
+        </div>
+
+    </div>
+
+    <!-- Audio Elements -->
+    <audio id="bg-music" loop>
+        <source src="https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sfx-correct">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sfx-wrong">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sfx-click">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-modern-click-box-check-1120.mp3" type="audio/mpeg">
+    </audio>
+
+<script>
+// ==========================================
+// 1. 200 QUESTION DATABASE
+// ==========================================
+// Tags: U1 (Writer), U2 (Calc), U3 (Base), U4 (Web/Safety)
+const database = [
+    // --- UNIT 1: Digital Documentation ---
+    { q: "Key to open Styles and Formatting window?", a: "F11", opts: ["F5", "F11", "F7", "F2"], t: "PYQ" },
+    { q: "To apply a style to many areas quickly use?", a: "Fill Format", opts: ["Fill Format", "Clone", "Copy", "Paint"], t: "IMP" },
+    { q: "Which style affects margins and headers?", a: "Page", opts: ["Page", "Paragraph", "Frame", "List"], t: "COMP" },
+    { q: "Images can be anchored as?", a: "Character", opts: ["Character", "Table", "Style", "Index"], t: "IMP" },
+    { q: "Default extension for Writer Template?", a: ".ott", opts: [".odt", ".ott", ".ods", ".odp"], t: "PYQ" },
+    { q: "To create a Table of Contents, use?", a: "Indexes", opts: ["Indexes", "Macros", "Mail Merge", "Forms"], t: "IMP" },
+    { q: "Track Changes is found in which menu?", a: "Edit", opts: ["File", "View", "Edit", "Tools"], t: "COMP" },
+    { q: "Green sizing handles indicate?", a: "Resizing", opts: ["Resizing", "Cropping", "Rotating", "Deleting"], t: "COMP" },
+    { q: "To wrap text around an image contour?", a: "Contour", opts: ["Through", "Optimal", "Contour", "None"], t: "IMP" },
+    { q: "A predefined document structure is a?", a: "Template", opts: ["Style", "Template", "Theme", "Format"], t: "PYQ" },
+    { q: "Option to group drawing objects?", a: "Group", opts: ["Combine", "Merge", "Group", "Link"], t: "COMP" },
+    { q: "Keyboard shortcut for 'New Style'?", a: "Shift+F11", opts: ["F11", "Ctrl+F11", "Shift+F11", "Alt+F11"], t: "PYQ" },
+    { q: "To update TOC, right click and select?", a: "Update", opts: ["Refresh", "Update", "Reload", "Redo"], t: "COMP" },
+    { q: "Feature to merge multiple documents?", a: "Master Doc", opts: ["Master Doc", "Main Doc", "Super Doc", "Link Doc"], t: "IMP" },
+    { q: "To insert a manual page break?", a: "Ctrl+Enter", opts: ["Enter", "Ctrl+Enter", "Shift+Enter", "Alt+Enter"], t: "PYQ" },
+    { q: "Which toolbar has 'Flip' options?", a: "Image", opts: ["Standard", "Drawing", "Image", "Format"], t: "COMP" },
+    { q: "Style for bulleted lists?", a: "List Style", opts: ["List Style", "Para Style", "Char Style", "Page Style"], t: "IMP" },
+    { q: "Transparency is a property of?", a: "Image", opts: ["Text", "Image", "Table", "Page"], t: "COMP" },
+    { q: "Which view helps in reordering chapters?", a: "Navigator", opts: ["Styles", "Navigator", "Gallery", "Status"], t: "IMP" },
+    { q: "Can you password protect 'Track Changes'?", a: "Yes", opts: ["Yes", "No"], t: "COMP" },
+    { q: "Docking mode of windows is toggled by?", a: "Ctrl+Double", opts: ["Click", "Double Click", "Ctrl+Double", "Drag"], t: "IMP" },
+    { q: "How many resizing handles on an image?", a: "8", opts: ["4", "6", "8", "10"], t: "COMP" },
+    { q: "To calculate in a text table use?", a: "Formula", opts: ["Function", "Formula", "Calc", "Math"], t: "COMP" },
+    { q: "What does TOC stand for?", a: "Table Content", opts: ["Table Content", "Text Content", "Total Count", "Type Content"], t: "PYQ" },
+    { q: "Menu to insert an image?", a: "Insert", opts: ["View", "Insert", "Format", "Tools"], t: "COMP" },
+    { q: "Which anchor keeps image with text flow?", a: "As Char", opts: ["To Page", "To Para", "As Char", "To Frame"], t: "IMP" },
+    { q: "Button to create style from selection?", a: "New Style", opts: ["New Style", "Update", "Load", "Fill"], t: "COMP" },
+    { q: "Can you link data from Calc to Writer?", a: "Yes", opts: ["Yes", "No"], t: "COMP" },
+    { q: "Feature to send same letter to many?", a: "Mail Merge", opts: ["Email", "Mail Merge", "Broadcast", "Post"], t: "PYQ" },
+    { q: "Are comments printed by default?", a: "No", opts: ["Yes", "No"], t: "COMP" },
+    { q: "Color of 'Record Changes' text additions?", a: "Underline", opts: ["Bold", "Italic", "Underline", "Blink"], t: "IMP" }, // Often underlined/colored
+    { q: "To create a template, save as?", a: "Template", opts: ["Document", "Template", "PDF", "Text"], t: "COMP" },
+    { q: "Which tab allows changing TOC background?", a: "Background", opts: ["Entries", "Styles", "Background", "Columns"], t: "COMP" },
+    { q: "Default style for body text?", a: "Text Body", opts: ["Default", "Text Body", "Heading", "List"], t: "IMP" },
+    { q: "Shortcut to open Navigator?", a: "F5", opts: ["F5", "F7", "F11", "F12"], t: "PYQ" },
+    { q: "To align image vertically use?", a: "Alignment", opts: ["Wrap", "Anchor", "Alignment", "Arrange"], t: "COMP" },
+    { q: "Can you crop an image in Writer?", a: "Yes", opts: ["Yes", "No"], t: "COMP" },
+    { q: "Default number of levels in TOC?", a: "10", opts: ["5", "10", "3", "Unlimited"], t: "IMP" },
+    { q: "Menu for 'Line Numbering'?", a: "Tools", opts: ["Format", "Tools", "Edit", "View"], t: "COMP" },
+    { q: "To add a watermark, modify which style?", a: "Page", opts: ["Paragraph", "Page", "Frame", "Char"], t: "IMP" },
+    { q: "Extension for OpenOffice Text?", a: ".odt", opts: [".docx", ".odt", ".txt", ".rtf"], t: "PYQ" },
+    { q: "Feature to compare two documents?", a: "Compare", opts: ["Merge", "Compare", "Track", "Review"], t: "IMP" },
+    { q: "Are headers part of Page Style?", a: "Yes", opts: ["Yes", "No"], t: "COMP" },
+    { q: "Can we load styles from another file?", a: "Yes", opts: ["Yes", "No"], t: "IMP" },
+    { q: "Which graphic filter inverts colors?", a: "Invert", opts: ["Invert", "Solarize", "Mosaic", "Poster"], t: "COMP" },
+    { q: "The grey lines around text limits?", a: "Boundaries", opts: ["Margins", "Boundaries", "Borders", "Grid"], t: "COMP" },
+    { q: "To define a new custom style use?", a: "Styles", opts: ["Format", "Styles", "Edit", "Insert"], t: "COMP" },
+    { q: "Which wrapping option creates a watermark?", a: "Through", opts: ["Page", "Through", "Optimal", "None"], t: "IMP" },
+    { q: "Is 'Frame' a style category?", a: "Yes", opts: ["Yes", "No"], t: "COMP" },
+    { q: "What does PDF stand for?", a: "Portable Doc", opts: ["Public Doc", "Portable Doc", "Print Doc", "Private Doc"], t: "PYQ" },
+
+    // --- UNIT 2: Electronic Spreadsheet ---
+    { q: "Function to combine data from sheets?", a: "Consolidate", opts: ["Merge", "Link", "Consolidate", "Group"], t: "PYQ" },
+    { q: "Default function in Consolidate?", a: "Sum", opts: ["Average", "Count", "Sum", "Max"], t: "IMP" },
+    { q: "Tool for 'What-if' analysis?", a: "Scenarios", opts: ["Subtotal", "Scenarios", "Consolidate", "Filter"], t: "IMP" },
+    { q: "Calculate backwards from result?", a: "Goal Seek", opts: ["Solver", "Goal Seek", "Scenario", "Macro"], t: "PYQ" },
+    { q: "Goal seek handles how many variables?", a: "One", opts: ["One", "Two", "Many", "Zero"], t: "COMP" },
+    { q: "Solver handles how many variables?", a: "Multiple", opts: ["One", "Multiple", "None", "Two"], t: "IMP" },
+    { q: "Menu for Goal Seek?", a: "Tools", opts: ["Data", "Tools", "Insert", "View"], t: "COMP" },
+    { q: "Menu for Subtotals?", a: "Data", opts: ["Tools", "Data", "Edit", "Format"], t: "IMP" },
+    { q: "To link external data, use format?", a: "HTML", opts: ["PDF", "HTML", "JPG", "TXT"], t: "COMP" },
+    { q: "Symbol for Absolute Reference?", a: "$", opts: ["&", "#", "$", "%"], t: "PYQ" },
+    { q: "Reference to another sheet starts with?", a: "SheetName", opts: ["SheetName", "File", "Url", "Path"], t: "COMP" },
+    { q: "Sharing spreadsheet is under?", a: "Tools", opts: ["File", "Edit", "Tools", "Data"], t: "IMP" },
+    { q: "Can you edit a shared spreadsheet?", a: "Yes", opts: ["Yes", "No"], t: "COMP" },
+    { q: "Extension for Calc Template?", a: ".ots", opts: [".ods", ".ots", ".xls", ".csv"], t: "IMP" },
+    { q: "Extension for Calc Spreadsheet?", a: ".ods", opts: [".ods", ".ots", ".odt", ".xls"], t: "PYQ" },
+    { q: "Macro recording language?", a: "Basic", opts: ["Java", "C", "Basic", "Python"], t: "IMP" },
+    { q: "Function key to run Macro?", a: "F5", opts: ["F9", "F5", "F8", "F11"], t: "COMP" },
+    { q: "Default library for Macros?", a: "Standard", opts: ["User", "System", "Standard", "Basic"], t: "COMP" },
+    { q: "Menu to record Macro?", a: "Tools", opts: ["Insert", "Tools", "View", "Format"], t: "PYQ" },
+    { q: "Comments in Calc are indicated by?", a: "Red Dot", opts: ["Blue Dot", "Red Dot", "Green Dot", "Star"], t: "COMP" },
+    { q: "To insert a comment?", a: "Insert", opts: ["Data", "Tools", "Insert", "Format"], t: "COMP" },
+    { q: "Can you link a web table to Calc?", a: "Yes", opts: ["Yes", "No"], t: "IMP" },
+    { q: "Subtotals require data to be?", a: "Sorted", opts: ["Filtered", "Sorted", "Colored", "Merged"], t: "IMP" },
+    { q: "Solver is used for?", a: "Optimization", opts: ["Summation", "Optimization", "Formatting", "Printing"], t: "COMP" },
+    { q: "To define a range name?", a: "Data", opts: ["Insert", "Data", "Sheet", "Tools"], t: "COMP" }, // Data > Define Range or Sheet > Named Ranges
+    { q: "Default number of sheets in new Calc?", a: "1", opts: ["1", "3", "5", "10"], t: "COMP" }, // Recent versions default to 1
+    { q: "Formula starts with?", a: "=", opts: ["+", "-", "=", "#"], t: "PYQ" },
+    { q: "Intersection of row and column?", a: "Cell", opts: ["Grid", "Cell", "Box", "Range"], t: "COMP" },
+    { q: "Address of first cell?", a: "A1", opts: ["1A", "A1", "00", "Start"], t: "COMP" },
+    { q: "Shortcut to highlight value cells?", a: "Ctrl+F8", opts: ["F8", "Ctrl+F8", "Alt+F8", "Shift+F8"], t: "COMP" },
+    { q: "To track changes go to?", a: "Edit", opts: ["File", "Edit", "View", "Review"], t: "IMP" },
+    { q: "Which feature prevents invalid data?", a: "Validity", opts: ["Protection", "Validity", "Goal Seek", "Solver"], t: "IMP" },
+    { q: "Can you merge two documents?", a: "Yes", opts: ["Yes", "No"], t: "COMP" },
+    { q: "Feature to freeze rows?", a: "Freeze", opts: ["Lock", "Freeze", "Hold", "Stick"], t: "IMP" },
+    { q: "Shortcut for 'Select All'?", a: "Ctrl+A", opts: ["Ctrl+S", "Ctrl+A", "Ctrl+X", "Ctrl+D"], t: "COMP" },
+    { q: "To format a cell?", a: "Ctrl+1", opts: ["Ctrl+1", "Ctrl+2", "Ctrl+F", "Ctrl+P"], t: "IMP" },
+    { q: "Function to count numbers?", a: "COUNT", opts: ["SUM", "COUNT", "TOTAL", "ADD"], t: "COMP" },
+    { q: "Function for average?", a: "AVERAGE", opts: ["AVG", "AVERAGE", "MEAN", "MEDIAN"], t: "COMP" },
+    { q: "Error for division by zero?", a: "#DIV/0!", opts: ["#NULL", "#DIV/0!", "#VALUE", "#REF"], t: "PYQ" },
+    { q: "Error for invalid reference?", a: "#REF!", opts: ["#NAME", "#REF!", "#NUM", "#ERR"], t: "IMP" },
+    { q: "Can scenarios be printed?", a: "Yes", opts: ["Yes", "No"], t: "COMP" },
+    { q: "A hyperlink can point to?", a: "All", opts: ["Web", "Doc", "Email", "All"], t: "COMP" },
+    { q: "Default macro security level?", a: "High", opts: ["Low", "Medium", "High", "None"], t: "IMP" },
+    { q: "Does Goal Seek change the formula?", a: "No", opts: ["Yes", "No"], t: "COMP" },
+    { q: "To create a chart?", a: "Insert", opts: ["Data", "Insert", "View", "Format"], t: "COMP" },
+    { q: "Chart type for trends over time?", a: "Line", opts: ["Pie", "Line", "Bar", "Scatter"], t: "IMP" },
+    { q: "Chart type for parts of a whole?", a: "Pie", opts: ["Line", "Pie", "Column", "Area"], t: "IMP" },
+    { q: "Shortcut to insert date?", a: "Ctrl+;", opts: ["Ctrl+;", "Ctrl+:", "Ctrl+D", "Alt+D"], t: "COMP" },
+    { q: "Shortcut to insert time?", a: "Ctrl+Shift+;", opts: ["Ctrl+;", "Ctrl+Shift+;", "Ctrl+T", "Alt+T"], t: "COMP" },
+    { q: "Which bar shows the formula?", a: "Formula Bar", opts: ["Status Bar", "Title Bar", "Formula Bar", "Menu Bar"], t: "COMP" },
+
+    // --- UNIT 3: DBMS (Base) ---
+    { q: "Collection of organized data?", a: "Database", opts: ["File", "Database", "Record", "Sheet"], t: "PYQ" },
+    { q: "DBMS stands for?", a: "Database Mgmt", opts: ["Data Base", "Database Mgmt", "Digital Base", "Data Basic"], t: "IMP" },
+    { q: "RDBMS stores data in?", a: "Tables", opts: ["Files", "Tables", "Lists", "Trees"], t: "PYQ" },
+    { q: "A row in a table is a?", a: "Record", opts: ["Field", "Record", "Column", "Data"], t: "COMP" },
+    { q: "A column in a table is a?", a: "Field", opts: ["Row", "Record", "Field", "Entry"], t: "COMP" },
+    { q: "Key uniquely identifying a record?", a: "Primary Key", opts: ["Foreign Key", "Primary Key", "Alt Key", "Candidate"], t: "PYQ" },
+    { q: "Can Primary Key be NULL?", a: "No", opts: ["Yes", "No"], t: "IMP" },
+    { q: "Can Primary Key have duplicates?", a: "No", opts: ["Yes", "No"], t: "COMP" },
+    { q: "Key linking two tables?", a: "Foreign Key", opts: ["Primary", "Foreign Key", "Unique", "Master"], t: "IMP" },
+    { q: "Data type for 'True/False'?", a: "Boolean", opts: ["Text", "Integer", "Boolean", "Date"], t: "COMP" },
+    { q: "Data type for alphanumeric?", a: "Varchar", opts: ["Integer", "Varchar", "Decimal", "Boolean"], t: "COMP" },
+    { q: "Default length of Text field?", a: "50", opts: ["10", "50", "100", "255"], t: "COMP" }, // Varies, usually 50 or 255 depending on version/context, Base default often 50 or 100
+    { q: "Max length of Memo/LongText?", a: "Unlimited", opts: ["255", "65535", "Unlimited", "1000"], t: "IMP" },
+    { q: "SQL command to get data?", a: "SELECT", opts: ["GET", "SELECT", "SHOW", "FIND"], t: "PYQ" },
+    { q: "SQL command to add data?", a: "INSERT", opts: ["ADD", "INSERT", "PUT", "CREATE"], t: "IMP" },
+    { q: "SQL command to change data?", a: "UPDATE", opts: ["CHANGE", "UPDATE", "EDIT", "MODIFY"], t: "IMP" },
+    { q: "SQL command to remove data?", a: "DELETE", opts: ["REMOVE", "DELETE", "DROP", "CUT"], t: "IMP" },
+    { q: "DDL command to make table?", a: "CREATE", opts: ["MAKE", "CREATE", "NEW", "ADD"], t: "COMP" },
+    { q: "Query criterion for 'Equal to'?", a: "=", opts: ["=", "==", "IS", "SAME"], t: "COMP" },
+    { q: "Wildcard for single char?", a: "_", opts: ["*", "_", "%", "?"], t: "IMP" },
+    { q: "Wildcard for multiple chars?", a: "%", opts: ["*", "%", "_", "#"], t: "IMP" },
+    { q: "View to define table structure?", a: "Design", opts: ["Wizard", "Design", "Data", "SQL"], t: "PYQ" },
+    { q: "Object for data entry?", a: "Form", opts: ["Table", "Query", "Form", "Report"], t: "PYQ" },
+    { q: "Object for printable output?", a: "Report", opts: ["Form", "Query", "Report", "Table"], t: "IMP" },
+    { q: "Relationship: Student - Class?", a: "Many to 1", opts: ["1 to 1", "1 to Many", "Many to 1", "Many to Many"], t: "COMP" },
+    { q: "Relationship: Person - Passport?", a: "1 to 1", opts: ["1 to 1", "1 to Many", "Many to 1", "Many to Many"], t: "COMP" },
+    { q: "Extension for Base file?", a: ".odb", opts: [".ods", ".odt", ".odb", ".odp"], t: "PYQ" },
+    { q: "To filter query results use?", a: "WHERE", opts: ["ORDER", "WHERE", "GROUP", "HAVING"], t: "IMP" },
+    { q: "To sort query results use?", a: "ORDER BY", opts: ["SORT", "ORDER BY", "ARRANGE", "LIST"], t: "IMP" },
+    { q: "Does Base support images?", a: "Yes", opts: ["Yes", "No"], t: "COMP" },
+    { q: "Is Base open source?", a: "Yes", opts: ["Yes", "No"], t: "COMP" },
+    { q: "Can a table have 2 Primary Keys?", a: "No", opts: ["Yes", "No"], t: "IMP" }, // Composite key is 1 key with 2 fields
+    { q: "Composite key uses how many fields?", a: "Multiple", opts: ["One", "Multiple", "Zero", "None"], t: "COMP" },
+    { q: "What links a Form to a Table?", a: "Control", opts: ["Link", "Control", "Macro", "SQL"], t: "COMP" },
+    { q: "Best data type for Price?", a: "Decimal", opts: ["Integer", "Decimal", "Text", "Date"], t: "COMP" },
+    { q: "Which pane shows Database Objects?", a: "Database", opts: ["Tasks", "Database", "Properties", "Help"], t: "COMP" },
+    { q: "SQL keyword for unique values?", a: "DISTINCT", opts: ["UNIQUE", "DISTINCT", "SINGLE", "ONLY"], t: "IMP" },
+    { q: "Default field property 'Entry Required'?", a: "No", opts: ["Yes", "No"], t: "COMP" },
+    { q: "AutoValue property is for?", a: "Integers", opts: ["Text", "Integers", "Date", "All"], t: "COMP" },
+    { q: "Which wizard creates a table?", a: "Table", opts: ["Form", "Table", "Query", "Report"], t: "COMP" },
+    { q: "Query design grid 'Visible' box?", a: "Show/Hide", opts: ["Delete", "Show/Hide", "Print", "Lock"], t: "COMP" },
+    { q: "Alias in query means?", a: "Alt Name", opts: ["Duplicate", "Alt Name", "Delete", "Copy"], t: "IMP" },
+    { q: "Report Wizard step 1?", a: "Field Select", opts: ["Field Select", "Labeling", "Grouping", "Sorting"], t: "COMP" },
+    { q: "Can we edit data in a Report?", a: "No", opts: ["Yes", "No"], t: "PYQ" },
+    { q: "Can we edit data in a Form?", a: "Yes", opts: ["Yes", "No"], t: "PYQ" },
+    { q: "Default query name?", a: "Query1", opts: ["New Query", "Query1", "Untitled", "Select"], t: "COMP" },
+    { q: "Referential Integrity prevents?", a: "Orphans", opts: ["Duplicates", "Orphans", "Nulls", "Errors"], t: "IMP" },
+    { q: "Type of relationship in Base?", a: "Relational", opts: ["Flat", "Relational", "Network", "Tree"], t: "COMP" },
+    { q: "Can you create a query from a query?", a: "Yes", opts: ["Yes", "No"], t: "COMP" },
+    { q: "Navigation bar is used to?", a: "Move Records", opts: ["Edit", "Move Records", "Delete", "Print"], t: "COMP" },
+
+    // --- UNIT 4: HEALTH, SAFETY & SECURITY (Ch 13, 14, 15) ---
+    { q: "Responsibility for safety lies with?", a: "Everyone", opts: ["Boss", "Govt", "Everyone", "HR"], t: "PYQ" },
+    { q: "RSI stands for?", a: "Repetitive Strain", opts: ["Real Safety", "Repetitive Strain", "Rapid System", "Rare"], t: "PYQ" },
+    { q: "To avoid eye strain?", a: "Blink", opts: ["Stare", "Blink", "Rub", "Close"], t: "IMP" },
+    { q: "Monitor should be at?", a: "Eye Level", opts: ["High", "Low", "Eye Level", "Side"], t: "IMP" },
+    { q: "Emergency number for Fire (India)?", a: "101", opts: ["100", "101", "102", "108"], t: "COMP" },
+    { q: "Emergency number for Police (India)?", a: "100", opts: ["100", "101", "102", "108"], t: "COMP" },
+    { q: "PASS stands for?", a: "Pull Aim...", opts: ["Push Act...", "Pull Aim...", "Pass Ask...", "Put Aim..."], t: "IMP" },
+    { q: "Class A fire is?", a: "Solid", opts: ["Solid", "Liquid", "Gas", "Metal"], t: "IMP" },
+    { q: "Class B fire is?", a: "Liquid", opts: ["Solid", "Liquid", "Gas", "Electric"], t: "IMP" },
+    { q: "Class C fire is?", a: "Gas", opts: ["Solid", "Gas", "Metal", "Electric"], t: "IMP" },
+    { q: "Extinguisher for Electrical fire?", a: "CO2", opts: ["Water", "Foam", "CO2", "Wet Chem"], t: "PYQ" },
+    { q: "Never use water on?", a: "Electric Fire", opts: ["Wood", "Paper", "Cloth", "Electric Fire"], t: "PYQ" },
+    { q: "First step in emergency?", a: "Stay Calm", opts: ["Run", "Scream", "Stay Calm", "Hide"], t: "COMP" },
+    { q: "Assembly point is?", a: "Safe Area", opts: ["Roof", "Lobby", "Safe Area", "Basement"], t: "IMP" },
+    { q: "Evacuation route should be?", a: "Clear", opts: ["Locked", "Blocked", "Clear", "Hidden"], t: "COMP" },
+    { q: "Hazard is?", a: "Potential Harm", opts: ["Safety", "Potential Harm", "Rule", "Aid"], t: "IMP" },
+    { q: "Risk is?", a: "Chance of Harm", opts: ["Safety", "Hazard", "Chance of Harm", "Rule"], t: "IMP" },
+    { q: "Trip hazard example?", a: "Loose Cable", opts: ["Wet Floor", "Loose Cable", "Noise", "Chemical"], t: "COMP" },
+    { q: "Slip hazard example?", a: "Wet Floor", opts: ["Cable", "Wet Floor", "Height", "Fire"], t: "COMP" },
+    { q: "Ergonomics improves?", a: "Comfort", opts: ["Cost", "Comfort", "Speed", "Size"], t: "IMP" },
+    { q: "Chair height should allow feet to?", a: "Flat on Floor", opts: ["Dangle", "Flat on Floor", "Crossed", "Tiptoe"], t: "COMP" },
+    { q: "Take breaks to prevent?", a: "Fatigue", opts: ["Hunger", "Fatigue", "Boredom", "Loss"], t: "COMP" },
+    { q: "Frayed wires cause?", a: "Shock", opts: ["Slip", "Trip", "Shock", "Fall"], t: "IMP" },
+    { q: "Clean workplace prevents?", a: "Accidents", opts: ["Work", "Accidents", "Pay", "Time"], t: "COMP" },
+    { q: "PPE stands for?", a: "Personal Protective", opts: ["Public Place", "Personal Protective", "Private Prop", "Past Present"], t: "IMP" },
+    { q: "Example of PPE?", a: "Goggles", opts: ["Pen", "Phone", "Goggles", "Chair"], t: "COMP" },
+    { q: "What creates a healthy environment?", a: "Ventilation", opts: ["Noise", "Dust", "Ventilation", "Darkness"], t: "COMP" },
+    { q: "Workplace stress is?", a: "Health Hazard", opts: ["Safety Hazard", "Health Hazard", "Physical", "Chemical"], t: "IMP" },
+    { q: "Sign for wet floor is?", a: "Yellow", opts: ["Red", "Blue", "Yellow", "Green"], t: "COMP" },
+    { q: "Emergency exits must be?", a: "Unlocked", opts: ["Locked", "Barred", "Unlocked", "Hidden"], t: "IMP" },
+    { q: "If you smell gas?", a: "Ventilate", opts: ["Light Match", "Switch On", "Ventilate", "Sleep"], t: "COMP" },
+    { q: "First Aid kit must be?", a: "Accessible", opts: ["Hidden", "Locked", "Accessible", "Empty"], t: "IMP" },
+    { q: "CPR stands for?", a: "Cardio Pulm...", opts: ["Computer P...", "Cardio Pulm...", "Central P...", "None"], t: "IMP" },
+    { q: "Burn treatment (minor)?", a: "Cool Water", opts: ["Ice", "Butter", "Cool Water", "Oil"], t: "COMP" },
+    { q: "Electric shock first step?", a: "Power Off", opts: ["Touch", "Power Off", "Water", "Pull"], t: "IMP" },
+    { q: "Heavy lifting technique?", a: "Bent Knees", opts: ["Bent Back", "Bent Knees", "Twisting", "Jerking"], t: "IMP" },
+    { q: "Noise pollution causes?", a: "Hearing Loss", opts: ["Blindness", "Hearing Loss", "RSI", "Burns"], t: "COMP" },
+    { q: "Chemical entry route?", a: "Inhalation", opts: ["Sight", "Hearing", "Inhalation", "Walking"], t: "COMP" },
+    { q: "To secure data use?", a: "Password", opts: ["Open Access", "Password", "Post-it", "None"], t: "IMP" },
+    { q: "Phishing is?", a: "Email Scam", opts: ["Fishing", "Email Scam", "Virus", "Firewall"], t: "PYQ" },
+    { q: "Firewall protects from?", a: "Hackers", opts: ["Fire", "Hackers", "Dust", "Water"], t: "IMP" },
+    { q: "Backup means?", a: "Copy Data", opts: ["Delete", "Copy Data", "Hide", "Encrypt"], t: "COMP" },
+    { q: "Antivirus detects?", a: "Malware", opts: ["Hardware", "Malware", "People", "Fire"], t: "COMP" },
+    { q: "Physical security?", a: "Lock", opts: ["Password", "Lock", "Encryption", "Firewall"], t: "COMP" },
+    { q: "Secure website has?", a: "HTTPS", opts: ["HTTP", "HTTPS", "FTP", "WWW"], t: "PYQ" },
+    { q: "Updating OS helps?", a: "Security", opts: ["Speed", "Security", "Color", "Size"], t: "IMP" },
+    { q: "Strong password length?", a: "8+", opts: ["3", "4", "8+", "1"], t: "COMP" },
+    { q: "Social engineering is?", a: "Manipulation", opts: ["Coding", "Manipulation", "Networking", "Building"], t: "IMP" },
+    { q: "Spyware does what?", a: "Steals Info", opts: ["Protects", "Steals Info", "Speeds Up", "Cleans"], t: "COMP" },
+    { q: "What is a 'Bug'?", a: "Error", opts: ["Insect", "Error", "Feature", "Hardware"], t: "COMP" }
+];
+
+// Shuffle database on load
+database.sort(() => Math.random() - 0.5);
+
+// ==========================================
+// 2. APP LOGIC
+// ==========================================
+
+let currentIdx = 0;
+let score = 0;
+let isAnswered = false;
+let isProcessing = false;
+let worker = null;
+
+// Audio Controls
+const bgMusic = document.getElementById('bg-music');
+const sfxCorrect = document.getElementById('sfx-correct');
+const sfxWrong = document.getElementById('sfx-wrong');
+const sfxClick = document.getElementById('sfx-click');
+
+function toggleMusic() {
+    const btn = document.getElementById('music-toggle');
+    if (bgMusic.paused) {
+        bgMusic.play();
+        btn.innerHTML = "🎵 Music: ON";
+        btn.classList.add('playing');
+    } else {
+        bgMusic.pause();
+        btn.innerHTML = "🎵 Music: OFF";
+        btn.classList.remove('playing');
+    }
+    playClick();
+}
+
+function playClick() {
+    sfxClick.currentTime = 0;
+    sfxClick.play().catch(e => console.log("Audio play failed interaction required"));
+}
+
+function playCorrect() {
+    sfxCorrect.currentTime = 0;
+    sfxCorrect.play().catch(e => {});
+}
+
+function playWrong() {
+    sfxWrong.currentTime = 0;
+    sfxWrong.play().catch(e => {});
+}
+
+// Initialize Tesseract with a white-listed charset for speed & accuracy
+async function initOCR() {
+    try {
+        worker = Tesseract.createWorker({
+            logger: m => console.log(m)
+        });
+        await worker.load();
+        await worker.loadLanguage('eng');
+        await worker.initialize('eng');
+        // Allow alphanumerics and common symbols
+        await worker.setParameters({
+            tessedit_char_whitelist: 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-. ',
+        });
+        document.getElementById('loader').style.display = 'none';
+        loadQuestion();
+    } catch (error) {
+        console.error("OCR Init Error:", error);
+        document.getElementById('loader').innerText = "Error loading AI. Refresh page.";
+    }
+}
+
+// Canvas Setup
+const canvas = document.getElementById('paint');
+const ctx = canvas.getContext('2d');
+let painting = false;
+
+function resizeCanvas() {
+    const parent = canvas.parentElement;
+    if (parent) {
+        canvas.width = parent.clientWidth;
+        canvas.height = parent.clientHeight;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#000';
+        clearCanvas();
+    }
+}
+window.addEventListener('resize', resizeCanvas);
+setTimeout(resizeCanvas, 100); // Ensure DOM load
+
+// Drawing Handlers
+function startDraw(e) {
+    if(isAnswered || isProcessing) return;
+    painting = true;
+    draw(e);
+}
+function endDraw() {
+    painting = false;
+    ctx.beginPath();
+}
+function draw(e) {
+    if (!painting) return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX || e.touches[0].clientX) - rect.left;
+    const y = (e.clientY || e.touches[0].clientY) - rect.top;
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+}
+
+// Event Listeners
+canvas.addEventListener('mousedown', startDraw);
+canvas.addEventListener('touchstart', startDraw);
+canvas.addEventListener('mouseup', endDraw);
+canvas.addEventListener('touchend', endDraw);
+canvas.addEventListener('mousemove', draw);
+canvas.addEventListener('touchmove', draw);
+
+function clearCanvas() {
+    if(isAnswered) return;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.beginPath();
+    document.getElementById('ocr-status').innerHTML = "Ready";
+}
+
+// ==========================================
+// 3. TEXT MATCHING (Levenshtein)
+// ==========================================
+function similarity(s1, s2) {
+    let longer = s1;
+    let shorter = s2;
+    if (s1.length < s2.length) { longer = s2; shorter = s1; }
+    let longerLength = longer.length;
+    if (longerLength == 0) return 1.0;
+    return (longerLength - editDistance(longer, shorter)) / parseFloat(longerLength);
+}
+
+function editDistance(s1, s2) {
+    s1 = s1.toLowerCase(); s2 = s2.toLowerCase();
+    let costs = new Array();
+    for (let i = 0; i <= s1.length; i++) {
+        let lastValue = i;
+        for (let j = 0; j <= s2.length; j++) {
+            if (i == 0) costs[j] = j;
+            else {
+                if (j > 0) {
+                    let newValue = costs[j - 1];
+                    if (s1.charAt(i - 1) != s2.charAt(j - 1))
+                        newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+                    costs[j - 1] = lastValue;
+                    lastValue = newValue;
+                }
+            }
+        }
+        if (i > 0) costs[s2.length] = lastValue;
+    }
+    return costs[s2.length];
+}
+
+// ==========================================
+// 4. QUIZ FLOW
+// ==========================================
+
+function loadQuestion() {
+    if(currentIdx >= database.length) {
+        alert("Quiz Complete! Final Score: " + score + "/200");
+        location.reload();
+        return;
+    }
+
+    const data = database[currentIdx];
+    isAnswered = false;
+    
+    // UI Update
+    document.getElementById('q-text').innerText = `${currentIdx + 1}. ${data.q}`;
+    document.getElementById('score').innerText = score;
+    document.getElementById('p-bar').style.width = `${((currentIdx)/database.length)*100}%`;
+
+    // Tags
+    const tagArea = document.getElementById('tags');
+    let tClass = 'tag-comp';
+    if(data.tag === 'PYQ') tClass = 'tag-pyq';
+    if(data.tag === 'IMP') tClass = 'tag-imp';
+    tagArea.innerHTML = `<span class="tag ${tClass}">${data.tag}</span>`;
+
+    // Options (CORRECTED ID 'opt-area' vs 'options-area')
+    const optArea = document.getElementById('opt-area');
+    optArea.innerHTML = "";
+    data.opts.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'option-btn';
+        div.innerText = opt;
+        div.onclick = () => { playClick(); manualCheck(opt); }; // Fallback click
+        div.id = `opt-${i}`;
+        optArea.appendChild(div);
+    });
+
+    // Reset Canvas UI
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.beginPath();
+    document.getElementById('ocr-status').innerText = "Write Answer & Click Check";
+    document.getElementById('btn-check').style.display = 'block';
+    document.getElementById('btn-next').style.display = 'none';
+    document.getElementById('btn-skip').style.display = 'block';
+}
+
+// Renamed from checkHandwriting to recognize to match HTML onclick
+async function recognize() {
+    if(isProcessing || isAnswered) return;
+    
+    isProcessing = true;
+    document.getElementById('ocr-status').innerText = "Analyzing...";
+    document.getElementById('btn-check').innerText = "...";
+
+    try {
+        // Upscale for better recognition
+        const scale = 3;
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = canvas.width * scale;
+        tempCanvas.height = canvas.height * scale;
+        const tCtx = tempCanvas.getContext('2d');
+        tCtx.fillStyle = "#fff";
+        tCtx.fillRect(0,0,tempCanvas.width, tempCanvas.height);
+        tCtx.drawImage(canvas, 0, 0, tempCanvas.width, tempCanvas.height);
+
+        const { data: { text } } = await worker.recognize(tempCanvas);
+        let cleaned = text.trim().replace(/\n/g, " ").replace(/[^a-zA-Z0-9 +-.=]/g, "");
+        
+        if(cleaned.length < 1) {
+            alert("Could not read writing. Try writing larger.");
+            resetBtn();
+            return;
+        }
+        validate(cleaned);
+
+    } catch(e) {
+        console.error(e);
+        alert("OCR Error. Check Console.");
+        resetBtn();
+    }
+}
+
+function manualCheck(text) {
+    if(isAnswered || isProcessing) return;
+    validate(text, true);
+}
+
+function validate(userText, isManual = false) {
+    const data = database[currentIdx];
+    const correctAns = data.a;
+    
+    let bestMatchIndex = -1;
+    let highestScore = 0;
+
+    // Fuzzy Matching against options
+    data.opts.forEach((opt, i) => {
+        let sim = similarity(userText, opt);
+        
+        // Split word boost (e.g. "Primary" matches "Primary Key")
+        const words = opt.split(' ');
+        words.forEach(w => {
+            let wSim = similarity(userText, w);
+            if(wSim > sim) sim = wSim;
+        });
+
+        if(sim > highestScore) {
+            highestScore = sim;
+            bestMatchIndex = i;
+        }
+    });
+
+    let isCorrect = false;
+    let matchText = bestMatchIndex !== -1 ? data.opts[bestMatchIndex] : "";
+
+    // Manual click is always 100% match, OCR needs > 0.4 confidence
+    if (isManual) {
+        if(userText === correctAns) isCorrect = true;
+    } else {
+        if(highestScore > 0.4 && matchText === correctAns) isCorrect = true;
+    }
+
+    // UI Updates
+    const optsDivs = document.querySelectorAll('.option-btn');
+    let correctDivIdx = -1;
+    data.opts.forEach((o, i) => { if(o === correctAns) correctDivIdx = i; });
+
+    if(isCorrect) {
+        score++;
+        playCorrect();
+        optsDivs[correctDivIdx].classList.add('correct');
+        document.getElementById('ocr-status').innerHTML = `<span style="color:var(--correct)">✔ Recognized: ${userText}</span>`;
+    } else {
+        playWrong();
+        if(bestMatchIndex !== -1 && !isManual && highestScore > 0.4) optsDivs[bestMatchIndex].classList.add('wrong');
+        else if(isManual) {
+             data.opts.forEach((o, i) => { if(o === userText) optsDivs[i].classList.add('wrong'); });
+        }
+        optsDivs[correctDivIdx].classList.add('correct');
+        document.getElementById('ocr-status').innerHTML = `<span style="color:var(--wrong)">✘ Recognized: ${userText}</span>`;
+    }
+
+    isAnswered = true;
+    isProcessing = false;
+    document.getElementById('btn-check').innerText = "Check";
+    document.getElementById('btn-check').style.display = 'none';
+    document.getElementById('btn-skip').style.display = 'none';
+    document.getElementById('btn-next').style.display = 'block';
+}
+
+function resetBtn() {
+    document.getElementById('btn-check').innerText = "Check";
+    isProcessing = false;
+}
+
+// Renamed from nextQuestion to nextQ to match HTML onclick
+function nextQ() {
+    currentIdx++;
+    loadQuestion();
+}
+
+// Renamed from skipQuestion to skipQ to match HTML onclick
+function skipQ() {
+    if(isAnswered) return;
+    const data = database[currentIdx];
+    const optsDivs = document.querySelectorAll('.option-btn');
+    data.opts.forEach((o, i) => { if(o === data.a) optsDivs[i].classList.add('correct'); });
+    isAnswered = true;
+    document.getElementById('btn-check').style.display = 'none';
+    document.getElementById('btn-skip').style.display = 'none';
+    document.getElementById('btn-next').style.display = 'block';
+    document.getElementById('ocr-status').innerText = "Skipped";
+}
+
+// Start
+initOCR();
+
+</script>
+</body>
+</html>

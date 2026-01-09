@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT 402 Hub</title>
+    <style>
+        :root { --primary: #2563eb; --bg: #f8fafc; --text: #1e293b; }
+        body { margin: 0; display: flex; height: 100vh; flex-direction: column; font-family: sans-serif; background: #eee; }
+        
+        /* Top Nav for Mobile & Desktop */
+        #nav { 
+            background: white; 
+            padding: 10px; 
+            display: flex; 
+            gap: 10px; 
+            overflow-x: auto; 
+            border-bottom: 2px solid var(--primary);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn { 
+            padding: 10px 15px; 
+            background: white; 
+            border: 1px solid #ddd; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            white-space: nowrap;
+            font-weight: bold;
+            color: var(--text);
+            transition: 0.2s;
+        }
+
+        .btn:hover { background: #f1f5f9; }
+        .btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        
+        /* Content Area */
+        #container { flex-grow: 1; position: relative; background: white; }
+        iframe { width: 100%; height: 100%; border: none; }
+    </style>
+</head>
+<body>
+
+    <div id="nav">
+        <!-- Added ID to the Notes button so we can auto-click it -->
+        <button id="notesBtn" class="btn" onclick="loadPage('IT2.HTML', this)">QUIZ(not fun)</button>
+        <button class="btn" onclick="loadPage('IMPTOPICSANDPYQ.HTML', this)">Topics/PYQ</button>
+        <button class="btn" onclick="loadPage('SMARTQUIZ3_1(200 QUESTIONS)MUSIC.HTML', this)">Quiz(fun)</button>
+        <button class="btn" onclick="loadPage('Samplepapeter2.html', this)">Sample Paper</button>
+        <button class="btn" onclick="loadPage('QB.html', this)">Question Bank</button>
+    </div>
+
+    <div id="container">
+        <iframe id="frame" src="about:blank"></iframe>
+    </div>
+
+    <script>
+        function loadPage(url, btn) {
+            const frame = document.getElementById('frame');
+            
+            frame.src = url;
+
+            // UI feedback
+            document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            if(btn) btn.classList.add('active');
+        }
+
+        // --- AUTO-OPEN NOTES ON LOAD ---
+        window.onload = function() {
+            // Select the notes button and trigger the loadPage function
+            var defaultBtn = document.getElementById('notesBtn');
+            loadPage('IT2.HTML', defaultBtn);
+        };
+    </script>
+</body>
+</html>

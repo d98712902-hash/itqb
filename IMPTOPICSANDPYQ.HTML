@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT 402: Ultimate Exam Prep (Class X)</title>
+    <style>
+        :root {
+            --primary: #1e1e2f;
+            --secondary: #27293d;
+            --accent: #e14eca;
+            --text: #ffffff;
+            --text-muted: #9a9a9a;
+            --bg: #1e1e2f;
+            --card-bg: #27293d;
+            
+            /* Tags */
+            --tag-comp: #ff8d72; /* Competency - Peach */
+            --tag-imp: #fd5d93;  /* Important - Pink */
+            --tag-pyq: #ffe18d;  /* PYQ - Yellow */
+            --correct: #00f2c3;  /* Green */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            background-color: #171725;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            border-right: 1px solid #333;
+            overflow-y: auto;
+        }
+
+        .brand {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 40px;
+            text-align: center;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-section {
+            margin-bottom: 20px;
+        }
+        
+        .nav-header {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            padding-left: 10px;
+            font-weight: 600;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: #d1d1d1;
+            text-align: left;
+            padding: 12px 15px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: linear-gradient(45deg, var(--accent), #ba38a4);
+            color: white;
+            box-shadow: 0 4px 15px rgba(225, 78, 202, 0.4);
+        }
+
+        /* Main Content Area */
+        .main {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            background-color: var(--bg);
+        }
+
+        .unit-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+            background: -webkit-linear-gradient(#fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .unit-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+        }
+        .tab-btn {
+            padding: 10px 25px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            position: relative;
+            transition: 0.3s;
+        }
+        .tab-btn:hover { color: white; }
+        .tab-btn.active {
+            color: var(--accent);
+        }
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -11px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--accent);
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .content-section.active {
+            display: block;
+        }
+
+        /* Theory Cards */
+        .session-block {
+            margin-bottom: 40px;
+        }
+        .session-title {
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--accent);
+            padding-left: 15px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        .card h3 { color: var(--accent); margin-bottom: 15px; font-size: 1.2rem; }
+        .card ul { margin-left: 20px; line-height: 1.8; color: #e0e0e0; }
+        .highlight { color: #f1c40f; font-weight: bold; }
+        .mcq-hotspot {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 3px solid #f1c40f;
+            margin-top: 10px;
+            font-size: 0.95rem;
+            font-style: italic;
+        }
+
+        /* Step Cards */
+        .step-card {
+            background: #2b2d42;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border: 1px solid #444;
+        }
+        .step-title { font-weight: bold; color: var(--correct); margin-bottom: 15px; font-size: 1.1rem; }
+        .step-list li { margin-bottom: 8px; margin-left: 20px; color: #dcdcdc; }
+
+        /* Question Bank */
+        .q-grid {
+            display: grid;
+            gap: 20px;
+        }
+        .q-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            transition: transform 0.2s;
+        }
+        .q-card:hover { transform: translateY(-3px); border-color: #555; }
+        
+        .tags { margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag {
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 700;
+            color: #1e1e2f;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .t-comp { background-color: var(--tag-comp); }
+        .t-imp { background-color: var(--tag-imp); color: white; }
+        .t-pyq { background-color: var(--tag-pyq); }
+
+        .question { font-size: 1.15rem; font-weight: 500; margin-bottom: 20px; line-height: 1.5; }
+        
+        .answer-box {
+            background: #1b1b25;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--correct);
+            display: none;
+            margin-top: 15px;
+            white-space: pre-wrap;
+            color: #dcdcdc;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .toggle-btn {
+            background: #3e3e50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .toggle-btn:hover { background: var(--accent); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #1e1e2f; }
+        ::-webkit-scrollbar-thumb { background: #444; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand">IT 402</div>
+        
+        <div class="nav-section">
+            <div class="nav-header">Part B: Subject Skills</div>
+            <button class="nav-btn active" onclick="loadUnit(0)">Unit 1: Digital Doc</button>
+            <button class="nav-btn" onclick="loadUnit(1)">Unit 2: Spreadsheet</button>
+            <button class="nav-btn" onclick="loadUnit(2)">Unit 3: RDBMS (Base)</button>
+            <button class="nav-btn" onclick="loadUnit(3)">Unit 4: Health & Safety</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <div id="unit-header" class="unit-title">Loading...</div>
+        <div id="unit-subtitle" class="unit-subtitle">Comprehensive Notes & Question Bank</div>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('theory')">Theory & Definitions</button>
+            <button class="tab-btn" onclick="switchTab('steps')">Imp Procedures</button>
+            <button class="tab-btn" onclick="switchTab('questions')">Question Bank (PYQ+)</button>
+        </div>
+
+        <div id="theory-content" class="content-section active"></div>
+        <div id="steps-content" class="content-section"></div>
+        <div id="questions-content" class="content-section q-grid"></div>
+    </div>
+
+<script>
+const units = [
+    {
+        title: "Unit 1: Digital Documentation (Writer)",
+        theory: [
+            {
+                session: "Session 1: Styles",
+                content: `
+                    <h3>Styles Categories & Concepts</h3>
+                    <ul>
+                        <li><strong>Style:</strong> A set of formats that you can apply to selected pages, text, frames to quickly change their appearance.</li>
+                        <li><span class="highlight">Paragraph Style:</span> Controls paragraph alignment, line spacing, borders, and flow. Affects full paragraphs.</li>
+                        <li><span class="highlight">Character Style:</span> Affects selected text within a paragraph (Font, Size, Color, Bold/Italic).</li>
+                        <li><span class="highlight">Page Style:</span> Controls Margins, Headers, Footers, Page Borders, Backgrounds.</li>
+                        <li><span class="highlight">Frame Style:</span> Formats graphic and text frames (wrapping type, borders, background).</li>
+                        <li><span class="highlight">List Style:</span> Formats bulleted and numbered lists (numbering type, indentation).</li>
+                        <li><span class="highlight">Table Style:</span> Formats layout, borders, and fonts of tables.</li>
+                    </ul>
+                    <div class="mcq-hotspot">MCQ Note: To open Styles and Formatting window, press <strong>F11</strong>.</div>
+                    <div class="mcq-hotspot">MCQ Note: <strong>Fill Format Mode</strong> is used to apply a style to many different areas quickly.</div>`
+            },
+            {
+                session: "Session 2: Images",
+                content: `
+                    <h3>Working with Images</h3>
+                    <ul>
+                        <li><strong>Anchoring:</strong> A reference point for graphics.
+                            <ul>
+                                <li><em>To Page:</em> Keeps image at a specific location on a page.</li>
+                                <li><em>To Paragraph:</em> Moves with the paragraph.</li>
+                                <li><em>To Character:</em> Moves with the character.</li>
+                                <li><em>As Character:</em> Treated like a text character (affects line height).</li>
+                            </ul>
+                        </li>
+                        <li><strong>Text Wrapping:</strong>
+                            <ul>
+                                <li><em>Wrap Off:</em> Text placed above and below.</li>
+                                <li><em>Page Wrap:</em> Text flows around the image.</li>
+                                <li><em>Optimal Page Wrap:</em> Text flows on the side with more space.</li>
+                                <li><em>Wrap Through:</em> Image floats over text (Watermark effect).</li>
+                            </ul>
+                        </li>
+                        <li><strong>Cropping:</strong> Cutting off parts of an image (Keep Scale vs Keep Image Size).</li>
+                    </ul>
+                    <div class="mcq-hotspot">MCQ Note: Green resizing handles mean the image is selected. Red handles mean changes are tracked/locked (context dependent).</div>`
+            },
+            {
+                session: "Session 3: Advanced Features",
+                content: `
+                    <h3>Templates & TOC</h3>
+                    <ul>
+                        <li><strong>Template:</strong> A model document containing styles and content. Extension: <strong>.ott</strong>.</li>
+                        <li><strong>Table of Contents (TOC):</strong> Built automatically from Headings (Heading 1, Heading 2...). It is protected against manual changes by default.</li>
+                        <li><strong>Mail Merge:</strong> Feature to create multiple documents from a single template and a data source (address list).</li>
+                    </ul>
+                    <div class="mcq-hotspot">MCQ Note: Track changes shows added text in color/underline and deleted text as strikethrough.</div>`
+            }
+        ],
+        steps: [
+            {
+                title: "Create New Style from Selection",
+                steps: [
+                    "Format a piece of text as desired.",
+                    "Select the text.",
+                    "Open Styles window (F11).",
+                    "Click the 'New Style from Selection' icon (top right).",
+                    "Name the style and click OK."
+                ]
+            },
+            {
+                title: "Update Table of Contents",
+                steps: [
+                    "Add new headings or change text in the document.",
+                    "Right-click on the existing Table of Contents.",
+                    "Select <strong>Update Index/Table</strong>.",
+                    "The table refreshes to show new page numbers and headings."
+                ]
+            }
+        ],
+        questions: [
+            {
+                q: "What is a Style? Mention the shortcut key to open the Styles and Formatting window.",
+                a: "A style is a collection of formatting instructions (font, size, color, alignment) saved with a specific name. It helps maintain consistency in a document.\nShortcut Key: **F11**.",
+                tags: ["IMP", "PYQ 2019", "PYQ 2021"]
+            },
+            {
+                q: "Kritika wants to apply the same style to several scattered paragraphs in her project report. Which tool in Writer is best suited for this and how is it used?",
+                a: "She should use the **Fill Format Mode**.\n\nUsage:\n1. Open Styles window (F11).\n2. Select the desired style.\n3. Click the 'Fill Format Mode' icon (paint bucket).\n4. Click on the various paragraphs to apply the style.\n5. Press Esc to stop.",
+                tags: ["COMPETENCY", "IMP"]
+            },
+            {
+                q: "Differentiate between 'To Page' and 'To Character' anchoring.",
+                a: "**To Page:** The graphic is kept at a specific location on the page. It does not move even if text is added or deleted.\n\n**To Character:** The graphic is associated with a specific character. If that character moves due to text editing, the graphic moves with it.",
+                tags: ["Subjective", "Concept"]
+            },
+            {
+                q: "Explain the difference between a Template and a Document.",
+                a: "**Document (.odt):** A file containing specific content. Saving it overwrites the original file.\n**Template (.ott):** A model or blueprint. Opening it creates a *new untitled copy* based on the template, leaving the original template file unchanged. This prevents accidental changes to the master layout.",
+                tags: ["PYQ 2020", "IMP"]
+            },
+            {
+                q: "What is the Table of Contents (TOC)? Which styling feature is essential for TOC to work?",
+                a: "TOC is an automated list of headings and their page numbers at the beginning of a document.\n\nEssential Feature: **Heading Styles** (Heading 1, Heading 2, etc.) must be applied to the document text for the TOC to generate entries automatically.",
+                tags: ["Theory", "PYQ 2023"]
+            },
+            {
+                q: "Define 'Text Wrapping' regarding images.",
+                a: "Text Wrapping refers to the relation of text to the graphics. It determines how the text flows around, behind, or in front of an image.",
+                tags: ["Definition"]
+            },
+            {
+                q: "List any four categories of styles in Writer.",
+                a: "1. Page Style\n2. Paragraph Style\n3. Character Style\n4. Frame Style\n(Others: List Style, Table Style)",
+                tags: ["PYQ 2018"]
+            },
+            {
+                q: "Tanmay wants to insert an image in the background of the text (like a watermark). Which wrap setting should he use?",
+                a: "He should use the **Wrap Through** option and then send the image to the background (or adjust transparency).",
+                tags: ["COMPETENCY"]
+            },
+            {
+                q: "What is the use of the 'Crop' feature in image editing?",
+                a: "Cropping is used to remove unwanted outer areas of an image to focus on a specific part or to change the aspect ratio.",
+                tags: ["Definition"]
+            },
+            {
+                q: "How can you protect a Table of Contents from accidental edits?",
+                a: "By default, the 'Protected against manual changes' checkbox is selected in the Index/Table tab when creating the TOC. This prevents direct typing in the TOC area.",
+                tags: ["IMP"]
+            }
+        ]
+    },
+    {
+        title: "Unit 2: Electronic Spreadsheet (Calc)",
+        theory: [
+            {
+                session: "Session 1: Consolidate & Subtotal",
+                content: `
+                    <h3>Data Analysis</h3>
+                    <ul>
+                        <li><strong>Consolidate:</strong> Combines data from different sheets or ranges into a single summary sheet using functions (SUM, AVG, etc.). Located in <em>Data > Consolidate</em>.</li>
+                        <li><strong>Subtotal:</strong> Groups data based on a column and calculates totals/averages for each group. <strong>Prerequisite:</strong> Data must be sorted.</li>
+                    </ul>
+                    <div class="mcq-hotspot">MCQ Note: Consolidate allows gathering data from <strong>different worksheets</strong> into a master worksheet.</div>`
+            },
+            {
+                session: "Session 2: Scenarios & Goal Seek",
+                content: `
+                    <h3>What-If Analysis Tools</h3>
+                    <ul>
+                        <li><strong>Scenarios:</strong> Saves different sets of input values (cases) in the same cell range. Allows switching between "Best case", "Worst case", etc.</li>
+                        <li><strong>Goal Seek:</strong> Reverse calculation. Used when you know the *target result* but need to find the *input value*. (Single variable).</li>
+                        <li><strong>Solver:</strong> Advanced Goal Seek. Solves equations with *multiple unknown variables* and *constraints*.</li>
+                    </ul>
+                    <div class="mcq-hotspot">MCQ Note: Goal Seek is found under <strong>Tools</strong> menu.</div>`
+            },
+            {
+                session: "Session 3 & 4: Macros & Linking",
+                content: `
+                    <h3>Automation & Links</h3>
+                    <ul>
+                        <li><strong>Hyperlinks:</strong>
+                            <ul>
+                                <li><em>Absolute:</em> Full path (C:\\User\\File.ods). Breaks if file moves.</li>
+                                <li><em>Relative:</em> Partial path (../File.ods). Works if folder moves.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Macro:</strong> A recorded sequence of actions/keystrokes to automate repetitive tasks. Stored in <strong>LibreOffice Basic</strong> language.</li>
+                    </ul>
+                    <div class="mcq-hotspot">MCQ Note: Macros are stored in <strong>Standard</strong> library by default. Function arguments are passed in <strong>parentheses ()</strong>.</div>`
+            }
+        ],
+        steps: [
+            {
+                title: "Steps to use Goal Seek",
+                steps: [
+                    "Place cursor in the cell containing the formula.",
+                    "Go to <strong>Tools > Goal Seek</strong>.",
+                    "<strong>Formula Cell:</strong> Check if correct cell is selected.",
+                    "<strong>Target Value:</strong> Enter the desired result.",
+                    "<strong>Variable Cell:</strong> Click the cell that needs to change.",
+                    "Click OK."
+                ]
+            },
+            {
+                title: "Steps to Share a Spreadsheet",
+                steps: [
+                    "Go to <strong>Tools > Share Spreadsheet</strong>.",
+                    "Check the box 'Share this spreadsheet with other users'.",
+                    "Click OK.",
+                    "Save the file. (Title bar will show '[Shared]')."
+                ]
+            }
+        ],
+        questions: [
+            {
+                q: "Rohan has calculated the total marks of a student. He wants to find out how many marks the student needs in the final subject to achieve an average of 90. Which feature of Calc should he use?",
+                a: "He should use **Goal Seek**.\nReason: He knows the target output (90 average) and wants to find one unknown input variable (Final subject marks).",
+                tags: ["COMPETENCY", "PYQ 2022"]
+            },
+            {
+                q: "What is the difference between Subtotal and Consolidate?",
+                a: "**Subtotal:** Works on a single range of data. It groups rows based on a column (e.g., City) and calculates totals for each group. Data *must be sorted*.\n\n**Consolidate:** Combines data from *multiple different sheets or ranges* into a single master range using functions like Sum or Max.",
+                tags: ["IMP", "Subjective"]
+            },
+            {
+                q: "Differentiate between Relative and Absolute Hyperlinks with an example.",
+                a: "**Absolute:** Contains the full file path. Ex: `C:\\Users\\Docs\\Report.ods`. If the file is moved to another computer, the link breaks.\n\n**Relative:** Contains path relative to the current file. Ex: `Subfolder/Report.ods`. If the entire project folder is moved, the link still works.",
+                tags: ["Theory", "PYQ 2020"]
+            },
+            {
+                q: "Explain the 'Solver' tool. How is it different from Goal Seek?",
+                a: "**Solver** is used for complex 'What-if' analysis. Unlike Goal Seek which handles only *one variable*, Solver can handle **multiple unknown variables** and allows setting **constraints** (conditions like cell value <= 100). It finds the optimal solution (Max/Min value).",
+                tags: ["IMP", "Comparison"]
+            },
+            {
+                q: "Define Macro. Which language is used to record macros in LibreOffice?",
+                a: "A **Macro** is a saved sequence of commands or keystrokes that are stored for later use to automate repetitive tasks.\nLanguage: **LibreOffice Basic**.",
+                tags: ["Definition", "PYQ"]
+            },
+            {
+                q: "What is the purpose of 'Scenarios' in Calc?",
+                a: "Scenarios allow a user to save multiple sets of input values (e.g., High Cost, Low Cost, Average Cost) for the same cells. The user can switch between these sets to view how different inputs affect the formula results.",
+                tags: ["Theory"]
+            },
+            {
+                q: "List two limitations of a Shared Spreadsheet.",
+                a: "1. You cannot delete sheets.\n2. You cannot merge cells.\n3. You cannot define validity ranges.",
+                tags: ["IMP", "Competency"]
+            },
+            {
+                q: "How can you rename a sheet in Calc?",
+                a: "1. Double-click the sheet tab at the bottom.\n2. Right-click the sheet tab -> Rename.\n3. Format -> Sheet -> Rename.",
+                tags: ["Steps"]
+            },
+            {
+                q: "What is the file extension for a Calc Spreadsheet?",
+                a: "** .ods ** (OpenDocument Spreadsheet).",
+                tags: ["MCQ"]
+            },
+            {
+                q: "Which menu option is used to link external HTML data?",
+                a: "**Sheet > Link to External Data**.",
+                tags: ["MCQ", "IMP"]
+            }
+        ]
+    },
+    {
+        title: "Unit 3: Database Management System (Base)",
+        theory: [
+            {
+                session: "Session 1: Concepts",
+                content: `
+                    <h3>Database Terminology</h3>
+                    <ul>
+                        <li><strong>Database:</strong> Organized collection of data.</li>
+                        <li><strong>DBMS vs RDBMS:</strong> DBMS stores data as files. RDBMS (Relational) stores data in <strong>Tables</strong> linked by common fields.</li>
+                        <li><strong>Table:</strong> Storage container. Columns = Fields (Attributes), Rows = Records (Tuples).</li>
+                        <li><strong>Primary Key:</strong> Uniquely identifies a record. Cannot be Null or Duplicate.</li>
+                        <li><strong>Foreign Key:</strong> A field linked to the Primary Key of another table. Used to create relationships.</li>
+                        <li><strong>Composite Key:</strong> A combination of two or more fields acting as a Primary Key.</li>
+                    </ul>`
+            },
+            {
+                session: "Session 2: Data Types & Objects",
+                content: `
+                    <h3>Data Types</h3>
+                    <ul>
+                        <li><strong>Numeric:</strong> Integer, Decimal, Float, Boolean (Yes/No).</li>
+                        <li><strong>Alphanumeric:</strong>
+                            <ul>
+                                <li><em>Char:</em> Fixed length. (e.g., Char(10) uses 10 bytes always).</li>
+                                <li><em>Varchar:</em> Variable length. (e.g., Varchar(10) uses only needed bytes).</li>
+                            </ul>
+                        </li>
+                        <li><strong>Binary:</strong> Image, LongVarBinary (Photos, Sound).</li>
+                        <li><strong>Date/Time:</strong> Date, Time, Timestamp.</li>
+                    </ul>
+                    <h3>Database Objects</h3>
+                    <ul>
+                        <li><strong>Table:</strong> Stores data.</li>
+                        <li><strong>Form:</strong> Interface for entering/modifying data.</li>
+                        <li><strong>Query:</strong> Retrives specific data based on criteria.</li>
+                        <li><strong>Report:</strong> Presents data in printable format.</li>
+                    </ul>`
+            },
+            {
+                session: "Session 3: Relationships",
+                content: `
+                    <h3>Relationships</h3>
+                    <ul>
+                        <li><strong>One-to-One:</strong> One record in Table A matches one in Table B.</li>
+                        <li><strong>One-to-Many:</strong> One record in Table A matches many in Table B. (Most Common).</li>
+                        <li><strong>Many-to-Many:</strong> Multiple records in A match multiple in B.</li>
+                        <li><strong>Referential Integrity:</strong> Ensures relationships are maintained (e.g., cannot delete a parent record if child records exist).</li>
+                    </ul>`
+            }
+        ],
+        steps: [
+            {
+                title: "Create a Query using Wizard",
+                steps: [
+                    "Tasks Pane > Use Wizard to Create Query.",
+                    "Select Table and Fields.",
+                    "Sort order (optional).",
+                    "Search Conditions (Criteria).",
+                    "Aliases (Rename fields).",
+                    "Finish."
+                ]
+            },
+            {
+                title: "Create Relationship between Tables",
+                steps: [
+                    "Tools > Relationships.",
+                    "Add Tables.",
+                    "Drag Primary Key from Parent Table to Foreign Key in Child Table.",
+                    "Check 'Referential Integrity'.",
+                    "Click Create."
+                ]
+            }
+        ],
+        questions: [
+            {
+                q: "What is the difference between Char and Varchar data types?",
+                a: "**Char (Fixed Length):** Allocates fixed memory. If Char(10) stores 'Tom', it uses 10 bytes (pads with spaces). Faster for fixed data like Pincodes.\n\n**Varchar (Variable Length):** Allocates memory based on input. If Varchar(10) stores 'Tom', it uses 3 bytes. Saves memory.",
+                tags: ["IMP", "PYQ 2021"]
+            },
+            {
+                q: "A school wants to maintain a database of students. Suggest suitable data types for: 1. Roll No, 2. Name, 3. Date of Birth, 4. Fees Paid.",
+                a: "1. Roll No: **Integer** (or TinyInt)\n2. Name: **Varchar**\n3. DOB: **Date**\n4. Fees Paid: **Decimal** or **Currency**",
+                tags: ["COMPETENCY"]
+            },
+            {
+                q: "What is Referential Integrity? Explain its purpose.",
+                a: "Referential Integrity is a set of rules in RDBMS that ensures the accuracy of data relationships. It prevents:\n1. Adding records to a related table if there is no associated record in the primary table.\n2. Deleting records from a primary table if matching related records exist.",
+                tags: ["Theory", "IMP"]
+            },
+            {
+                q: "Differentiate between a Form and a Report.",
+                a: "**Form:** Used for **entering and modifying** data in a user-friendly interface.\n**Report:** Used for **viewing and printing** data in a summarized, formatted manner. Data cannot be modified in a report.",
+                tags: ["Comparison", "PYQ"]
+            },
+            {
+                q: "What is a Primary Key? Can a table have multiple Primary Keys?",
+                a: "A Primary Key is a field that uniquely identifies each record in a table. It cannot contain Null values or Duplicates.\nNo, a table can have only **ONE** Primary Key (though it can be a composite key made of multiple fields).",
+                tags: ["Theory"]
+            },
+            {
+                q: "Explain the 'Criterion' row in Query Design View.",
+                a: "The Criterion row is used to specify conditions to filter data. For example, entering `>1000` in the Salary column will retrieve only those records where Salary is greater than 1000.",
+                tags: ["Concept"]
+            },
+            {
+                q: "What are DDL and DML? Give examples.",
+                a: "**DDL (Data Definition Language):** Defines structure. Ex: CREATE, ALTER, DROP.\n**DML (Data Manipulation Language):** Manipulates data. Ex: SELECT, INSERT, UPDATE, DELETE.",
+                tags: ["IMP", "Extra"]
+            },
+            {
+                q: "Identify the relationship: A Teacher teaches multiple Students, but a Student learns from only one Class Teacher.",
+                a: "One-to-Many Relationship (One Teacher -> Many Students).",
+                tags: ["COMPETENCY"]
+            },
+            {
+                q: "What is the file extension for a Base database file?",
+                a: "**.odb**",
+                tags: ["MCQ"]
+            },
+            {
+                q: "Which view allows you to define the structure (data types, field names) of a table?",
+                a: "**Design View**.",
+                tags: ["MCQ"]
+            }
+        ]
+    },
+    {
+        title: "Unit 4: Health, Safety & Security",
+        theory: [
+            {
+                session: "Session 1: Hazards & Safety",
+                content: `
+                    <h3>Hazards</h3>
+                    <ul>
+                        <li><strong>Hazard vs Risk:</strong> Hazard is the potential to cause harm. Risk is the likelihood of harm occurring.</li>
+                        <li><strong>Types:</strong>
+                            <ul>
+                                <li><em>Physical:</em> Slippery floors, loose wires, noise.</li>
+                                <li><em>Chemical:</em> Cleaning fluids, fumes.</li>
+                                <li><em>Biological:</em> Bacteria, viruses (hospital waste).</li>
+                                <li><em>Psychosocial:</em> Workplace stress, bullying.</li>
+                            </ul>
+                        </li>
+                    </ul>`
+            },
+            {
+                session: "Session 2: Accidents & Emergencies",
+                content: `
+                    <h3>Fire Safety</h3>
+                    <ul>
+                        <li><strong>Fire Triangle:</strong> Fuel, Heat, Oxygen.</li>
+                        <li><strong>Classes of Fire:</strong>
+                            <ul>
+                                <li><em>Class A:</em> Solids (Wood, Paper, Cloth).</li>
+                                <li><em>Class B:</em> Flammable Liquids (Oil, Petrol).</li>
+                                <li><em>Class C:</em> Gases.</li>
+                                <li><em>Class D:</em> Metals.</li>
+                                <li><em>Electrical:</em> Live equipment.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Rules:</strong> Never use water on Electrical or Oil fires.</li>
+                        <li><strong>PASS:</strong> Pull, Aim, Squeeze, Sweep.</li>
+                    </ul>
+                    <div class="mcq-hotspot">MCQ Note: <strong>Evacuation</strong> is the process of emptying a building in an emergency. The gathering spot is called the <strong>Assembly Point</strong>.</div>`
+            },
+            {
+                session: "Session 3: Healthy Living",
+                content: `
+                    <h3>Ergonomics</h3>
+                    <ul>
+                        <li><strong>Definition:</strong> Science of designing the workplace to fit the worker.</li>
+                        <li><strong>Correct Posture:</strong>
+                            <ul>
+                                <li>Back straight, supported by chair.</li>
+                                <li>Feet flat on floor.</li>
+                                <li>Monitor at eye level (arm's length away).</li>
+                                <li>Wrists straight while typing.</li>
+                            </ul>
+                        </li>
+                    </ul>`
+            }
+        ],
+        steps: [
+            {
+                title: "How to use a Fire Extinguisher (PASS)",
+                steps: [
+                    "<strong>P</strong> - Pull the pin.",
+                    "<strong>A</strong> - Aim at the base of the fire.",
+                    "<strong>S</strong> - Squeeze the handle.",
+                    "<strong>S</strong> - Sweep from side to side."
+                ]
+            },
+            {
+                title: "Rescue from Electrical Shock",
+                steps: [
+                    "Do NOT touch the victim with bare hands.",
+                    "Switch off the main power supply.",
+                    "Use a non-conductive object (wooden stick, plastic) to push the victim away from the source.",
+                    "Call emergency services.",
+                    "Check for breathing (CPR)."
+                ]
+            }
+        ],
+        questions: [
+            {
+                q: "What is an 'Assembly Point' in the context of workplace safety?",
+                a: "An Assembly Point is a designated safe area outside the building where all employees and visitors must gather immediately after an evacuation. It allows for a head-count to ensure everyone is safe.",
+                tags: ["IMP", "Theory"]
+            },
+            {
+                q: "Rohan works on a computer for 8-10 hours a day. He complains of backache and eye strain. Suggest 4 ergonomic tips.",
+                a: "1. **Monitor Position:** Top of screen at eye level, arm's length away.\n2. **Chair:** Use a chair with lumbar (lower back) support.\n3. **Lighting:** Ensure room is well-lit to avoid glare.\n4. **Breaks:** Follow the 20-20-20 rule (Every 20 mins, look 20 feet away for 20 secs).",
+                tags: ["COMPETENCY", "PYQ 2023"]
+            },
+            {
+                q: "Expand the acronym PASS.",
+                a: "**P**ull the pin.\n**A**im at the base of the fire.\n**S**queeze the handle.\n**S**weep from side to side.",
+                tags: ["Acronym", "IMP"]
+            },
+            {
+                q: "List any three types of workplace hazards with examples.",
+                a: "1. **Physical:** Slippery floors, trailing cables.\n2. **Chemical:** Toxic cleaning agents, acids.\n3. **Biological:** Medical waste, bacteria.",
+                tags: ["Theory"]
+            },
+            {
+                q: "What is RSI? Give an example.",
+                a: "**Repetitive Strain Injury (RSI)** is damage to muscles, tendons, or nerves caused by repetitive motions or poor posture. Example: Wrist pain (Carpal Tunnel Syndrome) from typing without rest.",
+                tags: ["Definition"]
+            },
+            {
+                q: "Why should water never be used on an electrical fire?",
+                a: "Water is a conductor of electricity. Using it on an electrical fire can cause **electrocution** to the person extinguishing the fire.",
+                tags: ["Reasoning", "IMP"]
+            },
+            {
+                q: "What is the difference between a Hazard and a Risk?",
+                a: "**Hazard:** Something that has the potential to cause harm (e.g., a loose wire).\n**Risk:** The chance or probability that the hazard will actually cause harm (e.g., someone tripping over the wire).",
+                tags: ["Concept"]
+            },
+            {
+                q: "List two items that should be in a First Aid kit.",
+                a: "1. Bandages/Plasters.\n2. Antiseptic liquid/cream.\n(Also: Scissors, Cotton, Gloves).",
+                tags: ["General"]
+            },
+            {
+                q: "What is a 'Trip' hazard?",
+                a: "A trip hazard is an object or uneven surface on the floor that can catch a person's foot and cause them to fall. Examples: Loose cables, open drawers.",
+                tags: ["Definition"]
+            },
+            {
+                q: "What does the 'R' in RACE stand for in fire safety?",
+                a: "**Rescue** (Remove anyone in immediate danger).",
+                tags: ["MCQ"]
+            }
+        ]
+    }
+];
+
+let currentUnit = 0;
+
+function loadUnit(index) {
+    currentUnit = index;
+    const unit = units[index];
+    
+    // Update Header
+    document.getElementById('unit-header').innerText = unit.title;
+    
+    // Update Sidebar Active State
+    const navBtns = document.querySelectorAll('.nav-btn');
+    navBtns.forEach((btn, i) => {
+        if(i === index) btn.classList.add('active');
+        else btn.classList.remove('active');
+    });
+
+    // Render Content
+    renderTheory(unit.theory);
+    renderSteps(unit.steps);
+    renderQuestions(unit.questions);
+
+    // Reset to Theory Tab
+    switchTab('theory');
+}
+
+function renderTheory(data) {
+    const container = document.getElementById('theory-content');
+    container.innerHTML = data.map(item => `
+        <div class="session-block">
+            <div class="session-title">${item.session}</div>
+            <div class="card">
+                ${item.content}
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderSteps(data) {
+    const container = document.getElementById('steps-content');
+    if(!data || data.length === 0) {
+        container.innerHTML = "<div class='card'>No specific procedure steps for this unit.</div>";
+        return;
+    }
+    container.innerHTML = data.map(item => `
+        <div class="step-card">
+            <div class="step-title">${item.title}</div>
+            <ol class="step-list">
+                ${item.steps.map(step => `<li>${step}</li>`).join('')}
+            </ol>
+        </div>
+    `).join('');
+}
+
+function renderQuestions(data) {
+    const container = document.getElementById('questions-content');
+    container.innerHTML = data.map((item, i) => `
+        <div class="q-card">
+            <div class="tags">
+                ${item.tags.map(tag => {
+                    let className = 'tag';
+                    if(tag.toUpperCase().includes('IMP')) className += ' t-imp';
+                    else if(tag.toUpperCase().includes('PYQ')) className += ' t-pyq';
+                    else if(tag.toUpperCase().includes('COMP')) className += ' t-comp';
+                    else className += ' t-comp';
+                    return `<span class="${className}">${tag}</span>`;
+                }).join('')}
+            </div>
+            <div class="question">Q${i+1}: ${item.q}</div>
+            <button class="toggle-btn" onclick="toggleAnswer('ans-${i}')">Show Solution</button>
+            <div id="ans-${i}" class="answer-box">${item.a}</div>
+        </div>
+    `).join('');
+}
+
+function toggleAnswer(id) {
+    const el = document.getElementById(id);
+    const btn = el.previousElementSibling;
+    if(el.style.display === 'block') {
+        el.style.display = 'none';
+        btn.innerText = "Show Solution";
+    } else {
+        el.style.display = 'block';
+        btn.innerText = "Hide Solution";
+    }
+}
+
+function switchTab(tabName) {
+    // Hide all sections
+    document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+    // Show selected
+    document.getElementById(tabName + '-content').classList.add('active');
+    
+    // Update Tab Buttons
+    const btns = document.querySelectorAll('.tab-btn');
+    btns.forEach(btn => btn.classList.remove('active'));
+    
+    // Set active class based on index
+    if(tabName === 'theory') btns[0].classList.add('active');
+    if(tabName === 'steps') btns[1].classList.add('active');
+    if(tabName === 'questions') btns[2].classList.add('active');
+}
+
+// Initial Load
+loadUnit(0);
+
+</script>
+</body>
+</html>
